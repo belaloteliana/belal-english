@@ -100,7 +100,7 @@ const YTP=(()=>{let host,p,c,ready,rate=1,cap=false;const T={};
   open(k){c=clipBy(k);T.err=cap=false;rate=1;host?.remove();p=null;const h=host=document.createElement('div');h.className='yth';h.innerHTML='<div></div>';document.body.append(h);
    api().then(()=>{if(h!==host)return;p=new YT.Player(h.firstChild,{width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,cc_lang_pref:'en'},events:{onReady:()=>{if(h===host)p.loadVideoById(span())},onError:()=>h===host&&fail(),onApiChange:caps,
     // At the end the picture goes back to the start, ready to play the same seconds again.
-    onStateChange:e=>{if(h===host&&e.data===0)p.cueVideoById(span())}}})}).catch(()=>h===host&&fail())},
+    onStateChange:e=>{if(h!==host)return;if(!cap)caps();if(e.data===0)p.cueVideoById(span())}}})}).catch(()=>h===host&&fail())},
   play(r){if(!p?.loadVideoById)return toast('The clip is still loading.');rate=r;p.loadVideoById(span());p.setPlaybackRate(rate)},
   caps(){cap=!cap;if(p)caps();return cap}});
  addEventListener('resize',()=>T.place());return T})();
