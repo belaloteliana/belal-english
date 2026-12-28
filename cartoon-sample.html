@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Cartoon sample, Level 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+<link rel="stylesheet" href="style.css"><style>
+header .logo{display:flex}.pl{aspect-ratio:16/9;background:#0a2f35;border-radius:16px;overflow:hidden}.pl iframe,.pl>div{width:100%;height:100%;border:0;display:block}.cr{margin-top:12px;color:var(--l);font-size:15px}.ws{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}.ws li{background:var(--s);border-radius:10px;padding:8px 14px;font:500 21px var(--d)}.btns{margin-top:14px}.btns button[aria-pressed=true]{background:var(--n);color:#fff}.lead2{margin:4px 0 24px;color:var(--l);font-size:19px}h1{font-size:clamp(34px,5vw,54px)}.tvg h2{font-size:clamp(25px,2.9vw,36px)}.an button:disabled{opacity:1}.an .no{opacity:.5!important}
+</style></head><body class="v-watch"><div id="app"><header><div class="wrap"><a class="logo" href="./" style="color:#fff;text-decoration:none">Sylvia</a></div></header>
+<main class="wrap page"><h1>Good night!</h1><p class="lead2">Level 1 sample: clothes, colors and family</p><div class="tvg"><div><div class="pl"><div id="yt"></div></div><p class="cr">Peppa Pig, from the show's official YouTube channel</p><div class="row btns"><button class="go" id="play">Play the clip</button><button id="slow">Slowly</button><button id="cc" aria-pressed="false">Captions</button></div></div><div id="side" aria-live="polite"></div></div></main></div>
+<script>
+const FROM=245,TO=279,ID='WwKJI5cuIug',$=s=>document.querySelector(s);
+const W=['pajamas','shoes','blue','bed','little','good night'];
+const Q=[['Where is Peppa?','She is in bed.',['She is at school.','She is in the car.']],['What is on her feet?','Her new shoes.',['Her red socks.','Nothing.']],['What color are they?','Blue.',['Yellow.','Green.']],['What does Peppa say to Mummy?','Good night.',['Good morning.','Thank you.']]];
+let P,at=-1,score=0,cap=false,ended=false;
+const words=()=>{$('#side').innerHTML=`<p class="m">Watch and listen for these words</p><ul class="ws">${W.map(w=>`<li>${w}</li>`).join('')}</ul><p style="margin-top:22px"><button id="qs" ${ended?'class="go"':''}>Go to the questions</button></p>`;$('#qs').onclick=()=>{at=0;ask()}};
+function ask(){const q=Q[at];if(!q){$('#side').innerHTML=`<h2>${score} of ${Q.length} right</h2><p style="margin-top:20px"><button class="go" id="re">Start again</button></p>`;$('#re').onclick=()=>{at=-1;score=0;words();go(1)};return}
+ const o=[q[1],...q[2]].sort(()=>Math.random()-.5);$('#side').innerHTML=`<p class="m">Question ${at+1} of ${Q.length}</p><h2>${q[0]}</h2><div class="an" style="grid-template-columns:1fr">${o.map((a,i)=>`<button><i>${'abc'[i]}</i>${a}</button>`).join('')}</div><div class="row res"></div>`;
+ document.querySelectorAll('.an button').forEach((b,i)=>b.onclick=()=>{const ok=o[i]===q[1];if(ok)score++;document.querySelectorAll('.an button').forEach((x,k)=>{x.disabled=true;if(o[k]===q[1])x.className='yes';else if(k===i)x.className='no'});$('.res').innerHTML=`<strong>${ok?'Correct':'Good try'}</strong><button class="go" id="nx">Continue</button>`;$('#nx').onclick=()=>{at++;ask()};$('#nx').focus()})}
+function go(r){if(!P?.seekTo)return;P.setPlaybackRate(r);P.seekTo(FROM,true);P.playVideo()}
+function make(){P=new YT.Player('yt',{videoId:ID,playerVars:{start:FROM,end:TO,rel:0,playsinline:1,cc_lang_pref:'en',cc_load_policy:cap?1:0},events:{onError:e=>{$('#side').innerHTML='<p>The video could not open here. Check the internet connection, then open the page again.</p>'},onStateChange:e=>{if(e.data===0)done()}}})}
+const done=()=>{if(!ended){ended=true;if(at<0)words()}};
+setInterval(()=>{if(P?.getCurrentTime&&P.getPlayerState()===1&&P.getCurrentTime()>=TO){P.pauseVideo();done()}},200);
+$('#play').onclick=()=>go(1);$('#slow').onclick=()=>go(.75);
+$('#cc').onclick=()=>{cap=!cap;$('#cc').setAttribute('aria-pressed',cap);try{if(cap){P.loadModule('captions');P.setOption('captions','track',{languageCode:'en'})}else P.unloadModule('captions')}catch{}};
+words();window.onYouTubeIframeAPIReady=make;document.write('<script src="https://www.youtube.com/iframe_api"><\/script>');
+</script></body></html>
