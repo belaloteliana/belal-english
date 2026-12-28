@@ -138,3 +138,7 @@ header .wrap{justify-content:flex-start;gap:20px}.logo,.burger,.back,.x,.how,.df
 .v-teams #toast{bottom:auto;top:16px}
 @media(max-width:560px){.tw b{font-size:13px;line-height:1.2;overflow-wrap:normal}.bar h1{font-size:25px}.bar .how{padding-inline:4px}}
 @media(min-width:861px){.who{max-width:900px}.tl{grid-template-columns:1fr 1fr;gap:12px 32px}}
+.lvp .ui>i,.dr .ui>i{display:none}.lvp .ui,.dr .ui{padding:13px 0}.lvp .ui b,.dr .ui b{font-size:22px;line-height:1.25;display:block;text-wrap:pretty}.lvp .ul{padding-inline-start:0}.un{color:var(--l)}.ui:hover .un{color:inherit}.sb .un{display:none}
+.ut{height:auto;min-height:250px}.ut h1{font-size:clamp(34px,8.5vw,46px);line-height:1.1;max-width:17em;text-wrap:balance}.ut .crumb{margin-bottom:46px}#pick{max-width:100%}
+@media(min-width:861px){.lvp .ul{padding-inline-start:112px;column-gap:56px}}
+@media(min-width:1100px){.ut{min-height:0}.ut h1{font-size:52px}.sb .ui b{font-size:16px}}
