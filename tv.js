@@ -1,0 +1,121 @@
+// Sylvia TV: short videos of the app's own, and the listening game built on them.
+// A video is {id,t:title,p:picture,l:[[speaker, sentence, gap word?],...]}. A speaker is 0 or 1.
+const SPEED={slow:.72,normal:.95,fast:1.25}, LV=[['Easy','Slow, with captions. Three words to choose from.','slow',1],['Medium','Normal speed, no captions. Four words that sound alike.','normal',0],['Hard','Fast, no captions. Type the word you hear.','fast',0]];
+const VPIC=['v-talk','v-work','v-study','v-party','v-home','v-road','v-plane','v-giza','v-camp','v-bowl','v-show','p-stage','p-kitchen','p-clock','p-traffic','p-library'];
+const mine=()=>S.my??={};
+const vidsIn=u=>[...(mine()[u.id]||[]).map((v,i)=>({t:v.t,p:v.p,l:v.l,id:`${u.id}:m${i}`,u,own:1})),...(VID[u.n]||[]).map(([t,p,l],i)=>({t,p,l,id:`${u.id}:${i}`,u}))];
+const vidsOf=u=>u.rev?UNITS.filter(x=>!x.rev&&x.n>u.n-10&&x.n<u.n).flatMap(vidsIn):vidsIn(u);
+const vidBy=id=>vidsIn(byId(String(id).split(':')[0])).find(v=>v.id===id);
+const wc=t=>t.split(/\s+/).length, lineSec=(t,r=.95)=>wc(t)/(2.55*r)+.35, vidSec=(v,r)=>v.l.reduce((s,l)=>s+lineSec(l[1],r)+.45,1.4);
+const mmss=s=>(s/60|0)+':'+String(Math.round(s)%60).padStart(2,'0');
+
+// ---- the words a video teaches ----
+const IRR={take:'taken|took',write:'written|wrote',put:'putting',build:'built',choose:'chose|chosen',spend:'spent',give:'gave|given',lose:'lost',see:'seen'};
+const wordRe=w=>{const b=w.toLowerCase().split(' ')[0].replace(/[^a-z'-]/g,''),s=b.replace(/(e|y)$/,''),l=b.at(-1);return new RegExp(`^(?:${IRR[b]?IRR[b]+'|':''}(?:${b}|${s})(?:s|es|ed|d|ing|ies|ied|ly|${l}ing|${l}ed)?)$`,'i')};
+const bare=t=>t.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,'');
+const keysOf=v=>v.keys??=one(v.u).words.map(([w,m])=>({w,m,re:wordRe(w)}));
+const isKey=(v,t)=>keysOf(v).some(k=>k.re.test(bare(t)));
+const taught=v=>{const T=v.l.flatMap(l=>l[1].split(/\s+/).map(bare));return keysOf(v).filter(k=>T.some(t=>k.re.test(t)))};
+let POOL;const pool=()=>POOL??=[...new Set(UNITS.filter(u=>!u.rev).flatMap(vidsIn).flatMap(v=>v.l.flatMap(l=>l[1].split(/\s+/).slice(1).filter(t=>isKey(v,t)).map(t=>bare(t)))).filter(t=>t.length>2&&/^[a-z]+$/.test(t)))];
+const lev=(a,b)=>{let p=range(b.length+1);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const SAME=[['write','right'],['wait','weight'],['meet','meat'],['aisle','isle'],['mail','male'],['sea','see'],['flour','flower'],['brake','break'],['sale','sail']];
+function gapOf(v,i,used,lv){const[,text,own]=v.l[i],T=text.split(/\s+/),ok=t=>/^[A-Za-z]+(?:[-'][a-z]+)*$/.test(t)&&t.length>2&&!used.includes(t.toLowerCase());
+ let c=own?T.map((t,k)=>[bare(t),k]).filter(([t])=>t.toLowerCase()===own.toLowerCase()):T.map((t,k)=>[bare(t),k]).filter(([t,k])=>ok(t)&&isKey(v,t)&&(k||T.length<4));
+ if(!c.length)c=T.map((t,k)=>[bare(t),k]).filter(([t,k])=>k&&ok(t)&&/^[a-z]+$/.test(t)&&t.length>4);if(!c.length)return null;
+ const[w,k]=c[Math.random()*c.length|0],lo=w.toLowerCase(),end=lo.match(/(ing|ed|ly|s)$/)?.[0]||'',here=T.map(t=>bare(t).toLowerCase());used.push(lo);
+ const others=shuffle(pool()).filter(x=>x!==lo&&!here.includes(x)&&!SAME.some(p=>p.includes(x)&&p.includes(lo))).map(x=>[x,lev(x,lo)/Math.max(x.length,lo.length)-(end&&x.endsWith(end)?.18:0)-(x[0]===lo[0]?.12:0)]).sort((a,b)=>a[1]-b[1]);
+ const n=lv?3:2,alt=(lv?shuffle(others.slice(0,6)):shuffle(others.slice(8,90))).slice(0,n).map(x=>k&&/^[a-z]/.test(w)?x[0]:x[0][0].toUpperCase()+x[0].slice(1));
+ return{k,w,a:[w,...alt],q:T.map((t,j)=>j===k?t.replace(w,'___'):t).join(' ')}}
+
+// ---- four people ----
+const WHO=[{w:1,skin:'#dba57f',top:'#ff8f66'},{w:0,skin:'#b87d57',top:'#0f3f46'},{w:1,skin:'#efc3a0',top:'#2b7a5f'},{w:0,skin:'#d79e74',top:'#e9c46a'}];
+const person=i=>{const p=WHO[i],s=p.skin,hair=['','#231a17','#5a3524','#1f1a1a'][i];
+ const back=i===2?`<path d="M62 104C56 40 92 18 120 18S184 40 178 104C176 142 190 168 184 196H56C50 168 64 142 62 104Z" fill="${hair}"/>`:i===0?`<path d="M58 108C52 42 90 14 120 14S188 42 182 108C180 150 196 178 200 214H40C44 178 60 150 58 108Z" fill="#17525a"/>`:'';
+ const front=[`<path d="M70 104C70 56 96 40 120 40S170 56 170 104C170 60 150 50 120 50S70 60 70 104Z" fill="#0c353b"/><path d="M58 150C80 186 160 186 182 150C196 186 206 214 188 232C150 250 90 250 52 232C34 214 44 186 58 150Z" fill="#17525a"/><path d="M74 176C104 204 150 200 176 170" fill="none" stroke="#0c353b" stroke-width="4" stroke-linecap="round" opacity=".6"/>`,
+ `<path d="M72 96C62 44 92 26 122 26S180 46 168 96C166 74 158 62 146 60C122 62 98 58 88 62C78 68 74 80 72 96Z" fill="${hair}"/><path d="M74 108C76 154 96 170 120 170S164 154 166 108C160 126 152 131 140 128C128 124 112 124 100 128C88 131 80 126 74 108Z" fill="${hair}"/><path d="M104 139Q120 132 136 139L134 148Q120 154 106 148Z" fill="${s}"/><g fill="#ffffff22" stroke="#111" stroke-width="3.4"><rect x="82" y="88" width="32" height="24" rx="9"/><rect x="126" y="88" width="32" height="24" rx="9"/><path d="M114 97Q120 93 126 97M82 96L73 93M158 96L167 93" fill="none"/></g>`,
+ `<path d="M70 102C70 56 92 36 126 34C156 38 172 62 170 102C164 82 150 68 128 60C112 76 88 82 70 102Z" fill="${hair}"/>`,
+ `<path d="M71 98C60 46 84 26 108 28C138 14 182 40 169 98C167 82 162 72 154 66C130 72 104 68 88 62C78 70 74 82 71 98Z" fill="${hair}"/>`][i];
+ return `<svg viewBox="0 0 240 262" class="pp" aria-hidden="true"><g class="bod">${i?back:''}<path d="M18 262C20 214 54 200 92 192L120 206L148 192C186 200 220 214 222 262Z" fill="${p.top}"/>${i?`<path d="M98 158V196Q120 218 142 196V158Z" fill="${s}"/><path d="M98 168Q120 186 142 168V178Q120 196 98 176Z" fill="#000" opacity=".12"/>`:back}${i===1?'<path d="M92 192L120 216L104 234L84 196ZM148 192L120 216L136 234L156 196Z" fill="#fff"/>':i===3?'<path d="M90 193Q120 224 150 193L158 198Q120 240 82 198Z" fill="#0f3f46"/>':''}<g class="hdg">${i?`<ellipse cx="70" cy="106" rx="8" ry="12" fill="${s}"/><ellipse cx="170" cy="106" rx="8" ry="12" fill="${s}"/>`:''}<path d="M71 92C71 56 92 42 120 42S169 56 169 92C169 134 150 166 120 166S71 134 71 92Z" fill="${s}"/><path d="M118 104Q113 119 119 121Q123 122 126 119" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/><g class="ey" fill="#1c1513"><ellipse cx="98" cy="100" rx="5" ry="6.4"/><ellipse cx="142" cy="100" rx="5" ry="6.4"/><circle cx="100" cy="98" r="1.7" fill="#fff"/><circle cx="144" cy="98" r="1.7" fill="#fff"/></g><path class="br" d="M87 85Q97 79 108 84M132 84Q143 79 153 85" fill="none" stroke="${hair||'#3a2620'}" stroke-width="4.4" stroke-linecap="round"/>${p.w?`<g fill="#e0633f" opacity=".22"><circle cx="86" cy="120" r="9"/><circle cx="154" cy="120" r="9"/></g>`:''}${front}<path class="sm" d="M104 ${i===1?141:138}Q120 ${i===1?149:151} 136 ${i===1?141:138}" fill="none" stroke="${p.w?'#a8402a':'#7a3a2c'}" stroke-width="4" stroke-linecap="round"/><g class="mo"><ellipse cx="120" cy="142" rx="13" ry="9" fill="#5a1d18"/><path d="M109 138Q120 134 131 138L130 141Q120 139 110 141Z" fill="#fff"/><path d="M112 148Q120 144 128 148Q120 153 112 148Z" fill="#e0785f"/></g></g></g></svg>`};
+const CAST={'22-1':0,'14-2':3,'23-1':1,'32-2':1,'16-2':3};
+const castOf=v=>{const two=v.l.some(l=>l[0]),h=[...v.t].reduce((s,c)=>s*31+c.charCodeAt(0)>>>0,7),m=[1,3][h>>1&1],w=[0,2][h>>2&1],c=CAST[v.u&&!v.own?`${v.u.n}-${+v.id.split(':')[1]+1}`:''];return two?(c!=null&&!WHO[c].w||c==null&&h>>3&1?[c??m,w]:[c??w,m]):[c??h%4]};
+
+// ---- the screen ----
+const TV=(()=>{const el=document.createElement('div');el.className='tv';el.innerHTML=`<div class="stg"><img class="bgp" alt=""><div class="ppl"></div><p class="cap" aria-live="off"></p><div class="ttl"></div><button class="bp" aria-label="Play"></button></div><div class="ctl"><button class="pb" aria-label="Pause"></button><div class="pg"></div><span class="tmx"></span><select class="spd" aria-label="Speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select><button class="ccb" aria-pressed="true" aria-label="Captions"><span>Captions</span><span>CC</span></button><button class="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4V9M15 4H20V9M9 20H4V15M15 20H20V15"/></svg></button></div><p class="nov" hidden>This device has no English voice, so the captions stay on.</p>`;
+ const q=s=>el.querySelector(s),ic=k=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${{play:'<path d="M7 4.5V19.5L20 12Z"/>',pause:'<rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/>',again:'<path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12.6 1L7 5L12.6 9Z"/>'}[k]}</svg>`;
+ const T={el,v:null,i:-1,on:false,mode:'watch',spd:'normal',cap:true,gaps:[],shown:[],after:null,fin:null};
+ let tok=0,t0=0,est=1,utt,wait=0,heardIt=false,timers=[],pend=null;
+ const later=(f,ms)=>{const k=tok;timers.push(setTimeout(()=>k===tok&&f(),ms))},halt=()=>{tok++;timers.forEach(clearTimeout);timers=[];wait=0;pend=null;try{speechSynthesis.cancel()}catch{}};
+ const rate=()=>SPEED[T.spd];
+ const paint=()=>{const st=T.on?'pause':T.end?'again':'play';if(el.dataset.st!==st){el.dataset.st=st;q('.pb').innerHTML=q('.bp').innerHTML=ic(st);const l={pause:'Pause',play:'Play',again:'Play again'}[st];q('.pb').setAttribute('aria-label',l);q('.bp').setAttribute('aria-label',l)}
+  q('.ccb').setAttribute('aria-pressed',T.cap);q('.spd').value=T.spd;q('.nov').hidden=!S.novoice};
+ const talk=i=>el.querySelectorAll('.ppl>div').forEach((d,k)=>{d.classList.toggle('on',T.v.l[i]&&T.v.l[i][0]===k);d.classList.toggle('talk',!!wait&&T.v.l[i]?.[0]===k)});
+ const caption=()=>{const c=q('.cap'),l=T.v?.l[T.i];if(!l||T.mute||!(T.cap||S.novoice)){c.hidden=true;return}const g=T.gaps[T.i],hide=g&&!T.shown.includes(T.i)&&!S.novoice;c.hidden=false;c.innerHTML=l[1].split(/\s+/).map((t,k)=>{const x=esc(t);return hide&&k===g.k?x.replace(esc(g.w),'<u></u>'):`<span class="${T.v.u&&isKey(T.v,t)?'k':''}">${x}</span>`}).join(' ')};
+ const total=()=>vidSec(T.v,rate())-1.4;
+ const prog=()=>{if(!T.v)return;const s=el.querySelectorAll('.pg i'),f=T.end?1:wait?Math.min(.98,(Date.now()-t0)/1000/est):T.done===T.i?1:0;s.forEach((x,k)=>x.style.width=(k<T.i||T.end?100:k===T.i?f*100:0)+'%');const d=T.v.l.map(l=>lineSec(l[1],rate())+.45),now=T.end?total():d.slice(0,Math.max(0,T.i)).reduce((a,b)=>a+b,0)+(T.i<0?0:d[T.i]*f);q('.tmx').textContent=`${mmss(now)} / ${mmss(total())}`;q('.bgp').style.transform=`scale(${(1.04+.12*now/total()).toFixed(3)})`};
+ const VOX={w:/female|woman|samantha|zira|jenny|aria|susan|hazel|karen|moira|tessa|fiona|victoria|ava|allison|sonia|libby|michelle|google us english/i,m:/\bmale|david|mark\b|guy\b|daniel|alex\b|george|ryan|james|fred|tom\b|christopher|eric|uk english male/i};
+ const voiceOf=c=>{const l=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),g=WHO[c].w?'w':'m',o=g==='w'?'m':'w',fit=v=>VOX[g].test(v.name)&&!(g==='m'&&/female/i.test(v.name)),good=l.filter(fit).sort((a,b)=>/US|GB/.test(b.lang)-/US|GB/.test(a.lang));if(good[0])return[good[0],1];const two=l.filter(v=>v.lang!==voice?.lang&&!VOX[o].test(v.name));return[g==='m'?two[0]||voice:voice,g==='w'?1.12:.72]};
+ const speak=(i,r,then)=>{halt();const k=tok,l=T.v.l[i];T.i=i;T.on=true;T.end=false;T.done=-1;est=lineSec(l[1],r);t0=Date.now();wait=1;heardIt=false;pend=then;q('.ttl').classList.remove('on');voices();
+  const over=()=>{if(k!==tok||!wait)return;wait=0;T.done=i;talk(i);prog();later(()=>{pend=null;then()},420)};
+  const quiet=()=>{if(k!==tok||heardIt)return;S.novoice=true;paint();caption();later(over,Math.max(200,est*1000-(Date.now()-t0)))};
+  if(window.speechSynthesis){utt=new SpeechSynthesisUtterance(l[1]);const[v,p]=voiceOf(T.cast[l[0]]??0);if(v)utt.voice=v;utt.lang=v?.lang||'en-US';utt.pitch=p;utt.rate=r;utt.onstart=()=>{if(k===tok){heardIt=true;t0=Date.now();if(S.novoice){S.novoice=false;paint();caption()}}};utt.onend=()=>{heardIt?over():quiet()};utt.onerror=()=>{if(k===tok)heardIt?over():quiet()};
+   later(()=>{if(k===tok&&!speechSynthesis.speaking&&!heardIt)quiet()},1600);later(over,est*2600+4000);setTimeout(()=>{if(k===tok)speechSynthesis.speak(utt)},40)}else quiet();
+  talk(i);caption();paint();prog()};
+ const next=()=>{const i=T.i;if(T.after&&T.gaps[i]&&!T.shown.includes(i)){T.on=false;paint();T.after(i);return}T.go(i+1)};
+ Object.assign(T,{
+  load(v,o={}){halt();Object.assign(T,{v,i:-1,on:false,end:false,done:-1,gaps:[],shown:[],after:null,fin:null,mute:false,mode:'watch'},o);T.cast=castOf(v);el.className='tv m-'+T.mode;q('.bgp').src=`img/tv/${v.p}.webp`;q('.ppl').className='ppl p'+T.cast.length;q('.ppl').innerHTML=T.cast.map(c=>`<div>${person(c)}</div>`).join('');q('.pg').innerHTML=v.l.map(l=>`<b style="flex-grow:${wc(l[1])}"><i></i></b>`).join('');q('.ttl').innerHTML=`<b>${esc(v.t)}</b>`;q('.ttl').classList.toggle('on',T.mode!=='clip');caption();paint();prog()},
+  go(i){if(i>=T.v.l.length){halt();T.on=false;T.end=true;talk(-1);paint();prog();T.fin?.();return}speak(i,rate(),next)},
+  play(){if(!T.v||T.on)return;if(T.mode==='clip'){T.clip();return}T.on=true;if(T.end||T.i<0){T.end=false;T.i=-1;q('.ttl').classList.add('on');caption();halt();paint();prog();later(()=>T.go(0),1300)}else if(T.done===T.i){const g=T.gaps[T.i];if(T.after&&g&&!T.shown.includes(T.i))T.again();else T.go(T.i+1)}else T.go(T.i)},
+  pause(){halt();T.on=false;if(T.v)talk(T.i);paint()},
+  again(r){T.mute=false;speak(Math.max(0,T.i),r||rate(),()=>{T.on=false;T.mute=S.q?.mode==='tv'&&!S.q.done;T.sync()})},
+  clip(r){T.mute=false;speak(0,r||rate(),()=>{T.on=false;T.end=T.mute=true;T.sync();prog()})},
+  show(){if(T.i>=0)T.shown.push(T.i);T.mute=false;caption()},
+  stop(){if(T.on||wait)T.pause()},
+  sync(){caption();paint()}});
+ const flip=()=>T.on?T.pause():T.play();
+ q('.pb').onclick=flip;q('.bp').onclick=flip;q('.stg').onclick=e=>{if(!e.target.closest('button'))flip()};
+ q('.spd').onchange=e=>{T.spd=e.target.value;if(T.mode==='watch'){S.spd=T.spd;save()}if(T.on&&T.i>=0){const p=T.i;halt();T.go(p)}prog()};
+ q('.ccb').onclick=()=>{T.cap=!T.cap;if(T.mode==='watch'){S.cc=T.cap;save()}T.sync()};
+ q('.fs').onclick=()=>{const f=document.fullscreenElement;Promise.resolve(f?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)).catch(()=>{})};
+ q('.bgp').onerror=e=>e.target.style.visibility='hidden';q('.bgp').onload=e=>e.target.style.visibility='';
+ setInterval(()=>{if(T.on)prog()},120);addEventListener('pagehide',()=>T.stop());
+ return T})();
+// render() rewrites the page, so the screen moves into its place afterwards.
+const mountTV=()=>{const s=$('#tvslot');if(s){if(TV.el.parentNode!==s)s.append(TV.el)}else{TV.stop();TV.el.remove()}};
+
+// ---- the tab, the shelf and the watch page ----
+const vcard=(v,sub)=>`<button class="vc" id="v-${v.id.replace(':','_')}" data-a="watch" data-v="${v.id}"><span class="th"><img src="img/tv/${v.p}.webp" alt="" loading="lazy"><span class="pps c${castOf(v).length}">${castOf(v).map(person).join('')}</span><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M19 14.5V33.5L35 24Z" fill="var(--n)"/></svg><em>${mmss(vidSec(v))}</em></span><b>${esc(v.t)}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+const kind=v=>v.own?'Your video':v.l.some(l=>l[0])?'Conversation':+v.id.split(':')[1]===2?'Story':'One speaker';
+const tabs=()=>`<div class="tabs" role="tablist"><button id="tb0" role="tab" data-a="tab" data-v="games" aria-selected="${S.tab!=='tv'}">Games</button><button id="tb1" role="tab" data-a="tab" data-v="tv" aria-selected="${S.tab==='tv'}">Sylvia TV</button></div>`;
+const tvTab=u=>{const L=vidsOf(u);return `<div class="tvh"><p>Short videos with the words of ${u.rev?'these units':'this unit'}. Watch one, or play the listening game.</p><div class="row"><button class="go" id="tvplay" data-a="tvgame">Listen and complete</button>${u.rev?'':`<button id="nv" data-a="newvid">${S.nv?'Close the form':'Make a video'}</button>`}</div></div>${S.nv&&!u.rev?vform():''}<div class="vg">${L.map(v=>vcard(v,u.rev?`Unit ${v.u.n}`:kind(v))).join('')}</div>`};
+const vform=()=>{const n=S.nv;return `<form class="vf" data-f="savevid"><h2>${n.id?'Change the video':'Make a video'}</h2><label>Title<input id="nvt" maxlength="60" autocomplete="off" value="${esc(n.t)}"></label><label>What they say<textarea id="nvx" spellcheck="false">${esc(n.x)}</textarea></label><p class="m">One sentence on each line. For two people, start the lines with A: and B:. Put stars around a *word* to choose the word students must catch.</p><fieldset><legend>Background</legend><div class="bgs">${VPIC.map((p,i)=>`<label><input type="radio" name="nvp" value="${p}" ${p===n.p?'checked':''}><img src="img/tv/${p}.webp" alt="Background ${i+1}" loading="lazy"></label>`).join('')}</div></fieldset><div class="row"><button class="go" id="nvs">Save the video</button><button type="button" id="nvc" data-a="newvid">Cancel</button></div></form>`};
+const watch=()=>{const v=vidBy(S.w)||vidsOf(U())[0],L=vidsOf(v.u).filter(x=>x.id!==v.id);return `<main class="wrap page wp">${crumb(S.from==='tv'?'shelf':'totv',S.from==='tv'?'All videos':'Sylvia TV')}<div class="wg2"><div><div id="tvslot"></div><h1>${esc(v.t)}</h1><p class="m">${fullName(v.u)}</p><div class="row wa"><button class="go" id="tvplay" data-a="tvgame" data-v="${v.id}">Listen and complete</button>${v.own?`<button id="ve" data-a="editvid" data-v="${v.id}">Edit</button><button id="vd" data-a="delvid" data-v="${v.id}">Delete</button>`:''}</div>${taught(v).length?`<h3>Words in this video</h3><dl class="wl">${taught(v).map(k=>{const i=one(v.u).words.findIndex(w=>w[0]===k.w);return `<div><dt><button id="w-${i}" data-a="hearw" data-v="${esc(k.w)}" aria-label="Hear ${esc(k.w)}">${esc(k.w)}</button></dt><dd>${esc(k.m)}</dd></div>`}).join('')}</dl>`:''}</div><aside><h3>Watch next</h3><div class="vn">${L.map(x=>vcard(x,kind(x))).join('')}</div></aside></div></main>`};
+const shelf=()=>`<main class="wrap page">${crumb('level','Level 3')}<h1>Sylvia TV</h1><p class="m lead">${UNITS.filter(u=>!u.rev).flatMap(vidsIn).length} short videos, three or more for each unit.</p><div class="parts" role="group" aria-label="Units">${PARTS.map(([a,b],i)=>`<button id="tpt${i}" data-a="part" data-v="${i}" aria-pressed="${i===S.part}">Units ${a}–${b}</button>`).join('')}</div>${UNITS.filter(u=>!u.rev&&((u.n-1)/10|0)===S.part).map(u=>`<section class="su"><h3>${fullName(u)}</h3><div class="vg">${vidsIn(u).map(v=>vcard(v,kind(v))).join('')}</div></section>`).join('')}</main>`;
+
+// ---- the game: listen and complete ----
+GAMES.tv=['Listen and complete','Watch, listen and catch the word.','Watch the video. It stops after a sentence and one word is missing. The team chooses the word, or types it on Hard. A fast answer is worth up to 100 more points. If a team is wrong, the next team can steal. Use Captions and the speed menu to make it easier or harder.'];
+STEAL.push('tv');INLINE.push('tv');
+const lvPick=()=>`<fieldset class="lvs3"><legend>Level</legend>${LV.map(([n,d],i)=>`<button type="button" id="lvl${i}" data-a="lvl" data-v="${i}" aria-pressed="${i===(S.lv||0)}"><b>${n}</b><small>${d}</small></button>`).join('')}</fieldset><div class="row cc1"><span>Captions</span><div class="seg"><button id="cc1" data-a="gcc" data-v="1" class="${S.gcc?'on':''}" aria-pressed="${!!S.gcc}">On</button><button id="cc0" data-a="gcc" data-v="0" class="${S.gcc?'':'on'}" aria-pressed="${!S.gcc}">Off</button></div></div>`;
+const tvLoad=g=>{const v=g.list[g.at],used=[],lv=g.lv;TV.load(v,{mode:'game',spd:LV[lv][2],cap:!!S.gcc,gaps:v.l.map((l,i)=>gapOf(v,i,used,lv)),after(i){const p=TV.gaps[i];TV.mute=true;ask(-1,'tv',(lv+1)*100,{Q:{q:p.q,say:v.l[i][1],a:p.a,type:lv===2,top:lv===2?'Type the missing word.':'Which word did you hear?'},order:shuffle(range(p.a.length))});TV.sync();if(lv===2)S.foc='#tvi';render()},fin(){if(S.g!==g||g.over)return;if(++g.at<g.list.length){tvLoad(g);render()}else{g.at--;finish();render()}}});TV.play()};
+START.tv=g=>{g.lv=S.lv||0;const L=vidsOf(U()),f=L.find(v=>v.id===S.tv0),r=[f,...shuffle(L.filter(v=>v!==f))].filter(Boolean),need=Math.max(6,S.teams.length*2);g.list=[];let n=0;for(const v of r){g.list.push(v);n+=v.l.length;if(n>=need)break}g.at=0;tvLoad(g)};
+VIEW.tv=g=>`<div class="tvg ${S.q?'ask':''}"><div id="tvslot"></div><div>${S.q?qbox():`<div class="wt"><p class="m">Video ${g.at+1} of ${g.list.length}: ${esc(g.list[g.at].t)}</p><h2>Listen, ${tn()}</h2><p>The next word is yours. The video stops after the sentence.</p></div>`}</div></div>`;
+CONT.tv=()=>{TV.show();nextTurn();TV.go(TV.i+1)};
+VIEW.listen=g=>`<p class="say">Question ${g.at+1} of ${g.list.length}</p><div class="tvg ask"><div id="tvslot"></div><div>${S.q?qbox():''}</div></div>`;
+const clipAsk=()=>{const g=S.g,u=U(),pics=(VID[u.n]||VID[u.n-1]).map(v=>v[1]);TV.load({t:'clip'+g.at,p:pics[g.at%pics.length],l:[[0,S.q.Q.say]]},{mode:'clip',spd:'normal',cap:false});TV.clip()};
+
+let KEEP;Object.assign(A,{
+ tab(v){S.tab=v;S.nv=null},totv(){S.tab='tv';S.view='unit';S.g=S.q=null;scrollTo(0,0)},shelf(){S.view='tv';S.menu=false;S.from='tv';S.g=S.q=null;scrollTo(0,0)},
+ watch(id){const v=vidBy(id);if(!v)return 1;if(S.view==='tv'){S.from='tv';S.unit=v.u.id}else if(S.view==='unit')S.from='';S.w=id;S.view='watch';S.nv=null;TV.load(v,{mode:'watch',spd:S.spd||'normal',cap:S.cc!==false});scrollTo(0,0);TV.play()},
+ hearw(w){TV.pause();say(w,.8);return 1},
+ tvgame(id){S.tv0=id||'';if(id&&!U().rev)S.unit=id.split(':')[0];A.start('tv')},
+ lvl(v){S.lv=+v;S.gcc=LV[v][3];save()},gcc(v){S.gcc=+v;save()},
+ newvid(){S.nv=S.nv?null:{t:'',x:'',p:byId(S.unit).pic==='review'?'v-talk':'v-'+byId(S.unit).pic};if(S.nv)S.foc='#nvt'},
+ editvid(id){const v=vidBy(id),two=v.l.some(l=>l[0]);S.unit=v.u.id;S.tab='tv';S.view='unit';S.nv={id,t:v.t,p:v.p,x:v.l.map(([w,t,g])=>(two?'AB'[w]+': ':'')+(g?t.split(' ').map(x=>bare(x)===g?x.replace(g,`*${g}*`):x).join(' '):t)).join('\n')};scrollTo(0,0);S.foc='#nvt'},
+ delvid(id){const v=vidBy(id),L=mine()[v.u.id],i=+id.split(':m')[1],[x]=L.splice(i,1);S.unit=v.u.id;save();A.totv();KEEP=x;setTimeout(()=>toast('Video deleted',()=>{L.splice(i,0,x);save();render()}),50)},
+ savevid(){const t=$('#nvt').value.trim(),x=$('#nvx').value,p=$('[name=nvp]:checked')?.value||'v-talk',l=x.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^([AaBb])\s*:\s*(.+)$/),z=m?m[2]:s,g=z.match(/\*([A-Za-z'-]+)\*/)?.[1];return[m&&/b/i.test(m[1])?1:0,z.replace(/\*/g,'').trim(),...(g?[g]:[])]}).filter(l=>l[1]);
+  if(!t||!l.length){toast(!t?'Write a title first.':'Write at least one sentence.');return 1}
+  const L=mine()[S.unit]??=[],o={t,p,l:l.slice(0,20)};if(S.nv.id)L[+S.nv.id.split(':m')[1]]=o;else L.unshift(o);S.nv=null;save();setTimeout(()=>toast('Video saved'),50)},
+ speak(r){const k=S.g?.k;if(k==='tv'){TV.again(SPEED[TV.spd]*(+r<.8?.68:1))}else if(k==='listen')TV.clip(+r);else say(S.q.Q.say,+r);return 1},
+ tvt(){const x=val('#tvi');if(!x)return 1;answer(letters(x)===letters(S.q.Q.a[0])?0:S.q.out.length+1);return 1}});
+
+const h=window.claude?.hot;const boot=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d?.view)Object.assign(S,d);if(S.g?.up?.length>1){S.g.up=[];nextTurn()}render()};
+h?.snapshot?.(()=>S);h?.ready?h.ready(boot):boot(h?.data);
