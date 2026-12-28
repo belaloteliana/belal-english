@@ -78,14 +78,14 @@ const TV=(()=>{const el=document.createElement('div');el.className='tv';el.inner
  q('.fs').onclick=()=>{const f=document.fullscreenElement;Promise.resolve(f?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)).catch(()=>{})};
  q('.bgp').onerror=e=>e.target.style.visibility='hidden';q('.bgp').onload=e=>e.target.style.visibility='';
  setInterval(()=>{if(T.on)prog()},120);addEventListener('pagehide',()=>T.stop());
- return T})();
+ T.voiceOf=voiceOf;return T})();
 // render() rewrites the page, so the screen moves into its place afterwards.
-const mountTV=()=>{const s=$('#tvslot');if(s){if(TV.el.parentNode!==s)s.append(TV.el)}else{TV.stop();TV.el.remove()}YTP.place()};
+const mountTV=()=>{const s=$('#tvslot');if(s){if(TV.el.parentNode!==s)s.append(TV.el)}else{TV.stop();TV.el.remove()}YTP.place();if(S.view!=='prac'&&PV.live){PV.live=false;PV.stop()}};
 
 // ---- the tab, the shelf and the watch page ----
 const vcard=(v,sub)=>`<button class="vc" id="v-${v.id.replace(':','_')}" data-a="watch" data-v="${v.id}"><span class="th"><img src="img/tv/${v.p}.webp" alt="" loading="lazy"><span class="pps c${castOf(v).length}">${castOf(v).map(person).join('')}</span><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M19 14.5V33.5L35 24Z" fill="var(--n)"/></svg><em>${mmss(vidSec(v))}</em></span><b>${esc(v.t)}</b>${sub?`<small>${sub}</small>`:''}</button>`;
 const kind=v=>v.own?'Your video':v.l.some(l=>l[0])?'Conversation':+v.id.split(':')[1]===2?'Story':'One speaker';
-const tabs=()=>`<div class="tabs" role="tablist"><button id="tb0" role="tab" data-a="tab" data-v="games" aria-selected="${S.tab!=='tv'}">Games</button><button id="tb1" role="tab" data-a="tab" data-v="tv" aria-selected="${S.tab==='tv'}">Bill TV</button></div>`;
+const tabs=()=>`<div class="tabs" role="tablist"><button id="tb0" role="tab" data-a="tab" data-v="games" aria-selected="${!/tv|prac/.test(S.tab)}">Games</button><button id="tb1" role="tab" data-a="tab" data-v="tv" aria-selected="${S.tab==='tv'}">Bill TV</button><button id="tb2" role="tab" data-a="tab" data-v="prac" aria-selected="${S.tab==='prac'}">Practice</button></div>`;
 // ---- film moments, played by YouTube's own player between two times ----
 const clipsIn=u=>(CLIPS[u.id]||[]).map((c,i)=>({...c,u,key:u.id+':f'+i})), clipsOf=u=>u.rev?inRev(u).flatMap(clipsIn):clipsIn(u);
 const clipBy=k=>clipsIn(byId(String(k).split(':')[0])).find(c=>c.key===k);
@@ -142,5 +142,3 @@ let KEEP;Object.assign(A,{
  speak(r){const k=S.g?.k;if(k==='tv'){TV.again(SPEED[TV.spd]*(+r<.8?.68:1))}else if(k==='listen')TV.clip(+r);else say(S.q.Q.say,+r);return 1},
  tvt(){const x=val('#tvi');if(!x)return 1;answer(letters(x)===letters(S.q.Q.a[0])?0:S.q.out.length+1);return 1}});
 
-const h=window.claude?.hot;const boot=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d?.view)Object.assign(S,d);if(S.g?.up?.length>1){S.g.up=[];nextTurn()}render()};
-h?.snapshot?.(()=>S);h?.ready?h.ready(boot):boot(h?.data);

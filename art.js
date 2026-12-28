@@ -1,4 +1,4 @@
-// Sylvia's drawings. Colours come from style.css, so one change there recolours everything.
+// Bill's drawings. Colours come from style.css, so one change there recolours everything.
 const NAVY='var(--n)',RED='var(--r)',STONE='var(--s)',RULE='var(--h)';
 const TEAMC=i=>['var(--t1)','var(--t2)','var(--t3)','var(--t4)','var(--t5)','var(--t6)'][i%6];
 const chev=(c='currentColor',back)=>`<svg viewBox="0 0 24 24" class="chev" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${back?'<path d="M20 12H4M11 5L4 12L11 19"/>':'<path d="M4 12H20M13 5L20 12L13 19"/>'}</svg>`;
