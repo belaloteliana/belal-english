@@ -46,7 +46,7 @@ const solve=raw=>{const q=raw.trim(),n=nrm(q);let m;
  m=n.match(/^(?:what does |what do |what is |what's |define |explain |the )?(?:the )?(?:meaning of |word |mean by )*(?:an? |the |to )?(.+?)(?: mean| means| meaning)?$/);const w=(m?.[1]||n).replace(/^(?:an?|the|to) /,''),one=w.split(' ').length<=3,E=one&&LOOK.find(w);
  const kc=KEY.map(k=>{const ks=' '+nrm(k.e.k||'')+' ',at=ks.indexOf(' '+w+' ');return at<0?null:{e:k.e,s:at+(k.q.includes(w)?0:60)+k.q.length*.4}}).filter(Boolean).sort((a,b)=>a.s-b.s)[0],kx=kc&&(kc.s<60||!E)?kc:null;
  if(E&&(/mean|define|word|^what is an? /.test(n)||!kx))return word(w,E)+(kx?`<div class="akx"><p>Learn more</p><button data-k="ask" data-v="${esc(kx.e.q)}">${esc(kx.e.q)}</button></div>`:'');if(kx)return topic(kx.e);
- m=n.match(/(?:difference between |^)(?:an? |the |to )?(.+?) (?:and|or|vs|versus) (?:an? |the |to )?(.+)$/);const a=m&&LOOK.find(m[1]),b=m&&LOOK.find(m[2]);
+ m=n.replace(/^.*difference between /,'').match(/^(?:an? |the |to )?(.+?) (?:and|or|vs|versus) (?:an? |the |to )?(.+)$/);const a=m&&LOOK.find(m[1]),b=m&&LOOK.find(m[2]);
  if(m&&top){const both=R.find(x=>[m[1],m[2]].every(z=>(' '+nrm((x.e.k||'')+' '+x.e.q)+' ').includes(' '+z+' ')));if(both)return topic(both.e)}
  if(a&&b)return pair(a,b);
  if(top&&top.r>.62)return topic(top.e)+(E?`<div class="akx"><p>Or see the word</p><button data-k="ask" data-v="what does ${esc(w)} mean">${esc(w)}</button></div>`:'');
