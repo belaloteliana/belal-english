@@ -55,17 +55,17 @@ const openSc=(k,back)=>{const s=sceneBy(k),L=s?null:/^(u\d-\d+|l\d)$/.test(k||''
  const l=s?s.l:+k[1];setLv(l);TV.stop();S.view='scene';S.ycap=S.ysl=false;S.nv=null;S.sc={k,i:0,from:back?S.sc?.from||'tv':S.view0||'tv'};
  if(!s){S.sc.i=k[0]==='l'?Math.min(S.pall?.[l]||0,L.length-1):0}
  YTP.open(s||L[S.sc.i],s?null:()=>fstep(1));return true};
-const fstep=(d,to)=>{if(S.view!=='scene')return;const L=listOf(S.sc.k),i=to??S.sc.i+d;if(i<0)return;if(i>=L.length){S.sc.i=0;keepAt();YTP.open(L[0],()=>fstep(1));toast('That was the last clip.');render();return}S.sc.i=i;keepAt();YTP.next(L[i]);render()};
+const fstep=(d,to)=>{if(S.view!=='scene')return;const L=listOf(S.sc.k),i=to??S.sc.i+d;if(i<0)return;if(i>=L.length){S.sc.i=0;keepAt();YTP.open(L[0],()=>fstep(1));toast('That was the last clip.');render();return}S.sc.i=i;keepAt();YTP.next(L[i]);render();fullSync()};
 const keepAt=()=>{if(S.sc.k[0]==='l'){(S.pall??={})[S.sc.k[1]]=S.sc.i;save()}};
 const ppb=()=>`<button class="go" id="ypz" data-a="yflip">${YTP.on?'Pause':'Play'}</button>`;
-YTP.onplay=v=>{const b=$('#ypz');if(b)b.textContent=v?'Pause':'Play'};
-const scenev=()=>{const k=S.sc.k,s=sceneBy(k),tail=`<button id="ysl" data-a="yslow" aria-pressed="${!!S.ysl}">Slowly</button><button id="yc" data-a="ycap" aria-pressed="${!!S.ycap}">Captions</button>`;
+YTP.onplay=v=>document.querySelectorAll('#ypz,.ybar .bpz').forEach(b=>b.textContent=v?'Pause':'Play');
+const scenev=()=>{const k=S.sc.k,s=sceneBy(k),tail=`<button id="ysl" data-a="yslow" aria-pressed="${!!S.ysl}">Slowly</button><button id="yc" data-a="ycap" aria-pressed="${!!S.ycap}">Captions</button>${fullBtn()}`;
  const back=S.sc.from==='unit'?crumb('totv','Bill TV'):crumb('shelf','Bill TV');
  if(s)return `<main class="wrap page wp">${back}<div class="tvg"><div><div id="ytslot"></div><div class="row btns">${ppb()}${tail}</div></div><div><h1>${esc(s.f)}</h1><p class="m">Listen for these words. Tap a word to go to that moment.</p><ul class="sw3">${s.w.map(([w,t,n],i)=>`<li><button id="sw${i}" data-a="yat" data-v="${t}"><b>${esc(w)}</b><small>${esc(meanOf(unitOf(s.l,n),w))}</small></button></li>`).join('')}</ul><p class="m">Played by YouTube from the ${esc(s.c)} channel.</p></div></div></main>`;
  const L=listOf(k),c=L[S.sc.i];
  return `<main class="wrap page wp">${back}<div class="tvg"><div><div id="ytslot"></div><div class="row btns">${ppb()}<button id="yb" data-a="ystep" data-v="-1" ${S.sc.i?'':'disabled'}>Back</button><button id="yn" data-a="ystep" data-v="1">Next</button>${tail}</div></div><div><p class="m">Clip ${S.sc.i+1} of ${L.length}</p><h1>${esc(c.w)}</h1><p>${esc(meanOf(c.u,c.w))}</p><p class="m">${esc(c.f)}. Played by YouTube from the ${esc(c.c)} channel.</p>${k[0]==='l'?`<label class="jmp" for="yu">Start from<select id="yu">${ALL[k[1]].filter(u=>!u.rev&&clipsIn(u).length).map(u=>`<option value="${u.id}" ${u.id===c.u.id?'selected':''}>${fullName(u)}</option>`).join('')}</select></label>`:''}</div></div></main>`};
 // The word being said lights up in the list.
-setInterval(()=>{const s=S.view==='scene'&&sceneBy(S.sc.k);if(!s)return;const t=YTP.now();if(t<0)return;let on=-1;s.w.forEach(([,x],i)=>{if(t>=x-.6&&t<x+3.4)on=i});document.querySelectorAll('.sw3 button').forEach((b,i)=>{b.classList.toggle('on',i===on);if(t>=s.w[i][1]-.6)b.classList.add('ok')})},300);
+setInterval(()=>{const s=S.view==='scene'&&sceneBy(S.sc.k);if(!s)return;const t=YTP.now();if(t<0)return;let on=-1;s.w.forEach(([,x],i)=>{if(t>=x-.6&&t<x+3.4)on=i});fullWord(s.w[on]?.[0]||'');document.querySelectorAll('.sw3 button').forEach((b,i)=>{b.classList.toggle('on',i===on);if(t>=s.w[i][1]-.6)b.classList.add('ok')})},300);
 app.addEventListener('change',e=>{if(e.target.id==='yu')fstep(0,listOf(S.sc.k).findIndex(c=>c.u.id===e.target.value))});
 
 // ---- every word in the level: a new video of the app's own, one part for each unit ----
@@ -92,7 +92,21 @@ const shelfTop=()=>{const l=S.lvl,L=scenesIn(l),M=listOf('l'+l),n=S.allsc?L.leng
 ${L.length?`<section class="tvs"><h2>Film scenes</h2><p class="m">One or two minutes from a real film, with several words of Level ${l}.</p><div class="vg">${L.slice(0,n).map(scard).join('')}</div>${L.length>n?`<button id="mosc" class="more" data-a="allsc">Show all ${L.length} scenes</button>`:''}</section>`:''}
 <section class="tvs"><div class="fh"><h2>Film moments</h2><button class="go" id="pall" data-a="scene" data-v="l${l}">Play all</button></div><p class="m">${M.length} short clips, one word in each. They play one after another, and you can start from any unit.</p></section>`};
 
+// ---- full screen: the player on top, a thin bar with the word and the buttons under it ----
+const fullBtn=()=>`<button id="yfs" data-a="yfull">Full screen</button>`;
+const fullWord=t=>{const b=$('.ybar b');if(b&&b.textContent!==t)b.textContent=t};
+const isFull=()=>{const h=$('.yth');return !!h&&(document.fullscreenElement===h||h.classList.contains('big'))};
+const fullOff=()=>{$('.yth')?.classList.remove('big');document.documentElement.classList.remove('nosc');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch{}YTP.place()};
+const fullOn=()=>{const h=$('.yth');if(!h)return toast('The clip is still loading.');const list=S.view==='scene'&&!sceneBy(S.sc.k);h.querySelector('.bnx').hidden=!list;fullSync();
+ const css=()=>{h.classList.add('big');document.documentElement.classList.add('nosc')},f=h.requestFullscreen||h.webkitRequestFullscreen;
+ if(!f)return css();Promise.resolve(f.call(h)).then(()=>screen.orientation?.lock?.('landscape')?.catch?.(()=>{}),css)};
+const fullSync=()=>{if(S.view==='clip')fullWord(clipBy(S.w)?.w||'');else if(S.view==='scene'&&!sceneBy(S.sc.k))fullWord(listOf(S.sc.k)[S.sc.i]?.w||'')};
+const fullBar=()=>{const d=document.createElement('div');d.className='ybar';d.innerHTML='<b></b><button class="bpz">Pause</button><button class="bnx" hidden>Next</button><button class="bex">Exit</button>';d.querySelector('.bpz').onclick=()=>YTP.flip();d.querySelector('.bnx').onclick=()=>fstep(1);d.querySelector('.bex').onclick=fullOff;return d};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isFull())fullOff()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('.yth'))fullOff()});
+
 Object.assign(A,{
+ yfull(){fullOn();return 1},
  scene(k){S.view0=S.view==='unit'?'unit':'tv';if(!openSc(k))return 1;scrollTo(0,0)},
  yflip(){YTP.flip();return 1},yslow(){S.ysl=YTP.slow()},yat(t){YTP.at(+t-1.5);return 1},ystep(d){fstep(+d);return 1},
  allw(){openWv();wvLoad(wvNow(),1);scrollTo(0,0)},wvgo(id){wvLoad(byId(id),1);if(innerWidth<861)scrollTo({top:0,behavior:'smooth'})},
