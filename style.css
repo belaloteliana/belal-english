@@ -217,3 +217,6 @@ header .wrap{justify-content:flex-start;gap:20px}.logo,.burger,.back,.x,.how,.df
 @keyframes wpop{from{transform:scale(.2) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}@keyframes wbob{50%{transform:translateY(-3%) rotate(2deg)}}@keyframes wup{from{transform:translateY(.7em) rotate(8deg);opacity:0}to{transform:none;opacity:1}}@keyframes wfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.wv *{animation:none!important;transition:none!important}}
 @media(max-width:560px){.wv .ppl .ar{height:52%;top:24%;right:5%}.wv.flip .ppl .ar{left:5%}.wv .ppl i{height:84%;top:8%;right:-10%}.wv.flip .ppl i{right:58%}.wv .cap{width:50%;left:5%}.wv.flip .cap{right:3%}.sw3 button{padding:9px 11px}.sw3 b{font-size:19px}}
+
+/* ---- install ---- */
+.ins,.ins:hover:not(:disabled){display:block;background:none;color:var(--on);font-weight:400;font-size:18px;padding:0;min-height:48px;margin-top:14px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}.ins:hover:not(:disabled){color:#fff}
