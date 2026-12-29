@@ -90,5 +90,5 @@ Object.assign(A,{
 const rolOn=(p,t)=>{p.log.push([t[0],t[1]]);p.at++;p.out=[];p.mix=shuffle([1,2,3]);const n=p.sc[3][p.at];if(n)PV.say(t[1],{then:()=>setTimeout(()=>S.pr===p&&S.view==='prac'&&PV.say(n[0],{man:p.sc[1]}),250)});else sfx('end');setTimeout(()=>$('#now')?.scrollIntoView({block:'center',behavior:'smooth'}),60)};
 setInterval(()=>{const c=$('#pcd'),p=S.pr;if(c&&p){const s=Math.max(0,Math.ceil((p.end-Date.now())/1000));c.textContent=s?mmss(s):'Time is up. This is the last word.'}},250);
 
-const h=window.claude?.hot;const boot=d=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}if(d?.view)Object.assign(S,d);if(S.g?.up?.length>1){S.g.up=[];nextTurn()}render()};
+const h=window.claude?.hot;const boot=d=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(!o.tb5&&o.tab==='games')o.tab='lesson';Object.assign(S,o)}catch{}if(d?.view)Object.assign(S,d);if(S.g?.up?.length>1){S.g.up=[];nextTurn()}render()};
 h?.snapshot?.(()=>S);h?.ready?h.ready(boot):boot(h?.data);
