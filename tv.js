@@ -92,23 +92,29 @@ const tabs=()=>`<div class="tabs" role="tablist"><button id="tb0" role="tab" dat
 const clipsIn=u=>(CLIPS[u.id]||[]).map((c,i)=>({...c,u,key:u.id+':f'+i})), clipsOf=u=>u.rev?inRev(u).flatMap(clipsIn):clipsIn(u);
 const clipBy=k=>clipsIn(byId(String(k).split(':')[0])).find(c=>c.key===k);
 // An iframe starts again when it moves in the page, so it stays in one place and is laid over its slot.
-const YTP=(()=>{let host,p,c,ready,rate=1,cap=false,done,bad=0,fresh=0;const T={on:false};
+const YTP=(()=>{let host,p,c,ready,rate=1,cap=false,done,bad=0,vid,want=false,over=false,since=0,tries=0,capd=false;const T={on:false};
  const api=()=>ready??=new Promise((ok,no)=>{if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ready=null;no()};document.head.append(s);setTimeout(no,12000)});
- const span=()=>({videoId:c.id,startSeconds:c.a,endSeconds:c.b});
- const fail=()=>{if(done&&++bad<5){done();return}T.err=true;host?.remove();host=p=null;T.place()};
- const load=x=>{fresh=Date.now();p.loadVideoById({...span(),...x});p.setPlaybackRate(rate)}, state=v=>{if(T.on!==v){T.on=v;T.onplay?.(v)}};
- const caps=()=>{try{if(cap){p.loadModule('captions');p.setOption('captions','track',{languageCode:'en'})}else p.unloadModule('captions')}catch{}};
+ const fail=()=>{want=false;if(done&&++bad<5){done();return}T.err=true;host?.remove();host=p=null;T.place()};
+ const state=v=>{if(T.on!==v){T.on=v;T.onplay?.(v)}};
+ const caps=()=>{try{if(cap){p.loadModule('captions');p.setOption('captions','track',{languageCode:'en'})}else if((p.getOptions?.()||[]).includes('captions'))p.unloadModule('captions')}catch{}};
+ // Moves inside the video that is already open, and loads a video only when it is a different one. Loading the same video again left a black screen.
+ const from=t=>{want=true;over=false;since=Date.now();state(true);if(vid===c.id){p.seekTo(t,true);p.playVideo()}else{vid=c.id;capd=false;p.loadVideoById({videoId:c.id,startSeconds:t})}};
+ const end=()=>{want=false;over=true;state(false);if(done)done();else p.pauseVideo()};
+ const busy=()=>{if(p?.loadVideoById)return false;toast('The clip is still loading.');return true};
+ const make=()=>{const h=host;p=null;vid=null;h.querySelector('iframe')?.remove();let d=h.querySelector('.ytb');if(!d){d=document.createElement('div');d.className='ytb';h.prepend(d)}
+  api().then(()=>{if(h!==host)return;const me=p=new YT.Player(d,{width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,cc_lang_pref:'en'},events:{onReady:()=>{if(me===p&&h===host)from(c.a)},onError:()=>me===p&&h===host&&fail(),onApiChange:()=>me===p&&caps(),
+   onStateChange:e=>{if(h!==host||me!==p)return;if(e.data===1){bad=tries=0;since=Date.now();if(!want&&!over)want=true;p.setPlaybackRate(rate);if(!capd){capd=true;caps()}}
+    if(e.data===2&&want&&Date.now()-since>600)want=false;if(e.data===0&&want)return end();state(want&&!over)}}})}).catch(()=>h===host&&fail())};
+ // Stops at the end of the clip, and gives a push when the picture does not start.
+ setInterval(()=>{if(!host||!p?.getPlayerState||!c)return;let s,t;try{s=p.getPlayerState();t=p.getCurrentTime()}catch{return}if(s===1&&want&&vid===c.id&&t>=c.b-.1&&t<c.b+20&&Date.now()-since>500)return end();if(!want||s===1||document.hidden)return;const w=Date.now()-since;if(w>4000+tries*4000){if(tries<1){tries++;p.playVideo()}else if(tries<2){tries++;since=Date.now();make()}else if(w>25000){tries=0;fail()}}},100);
  Object.assign(T,{
-  place(){const s=$('#ytslot');if(!s){host?.remove();host=p=c=done=null;T.on=false;return}if(T.err){s.innerHTML='<p>The clip could not open. Check the internet connection, then open it again.</p>';return}if(!host)return;const r=s.getBoundingClientRect();Object.assign(host.style,{left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'})},
-  open(k,then){c=typeof k==='string'?clipBy(k):k;done=then;bad=0;T.err=cap=T.on=false;rate=1;host?.remove();p=null;const h=host=document.createElement('div');h.className='yth';h.innerHTML='<div></div>';h.append(fullBar());document.body.append(h);
-   api().then(()=>{if(h!==host)return;p=new YT.Player(h.firstChild,{width:'100%',height:'100%',playerVars:{controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1,cc_lang_pref:'en'},events:{onReady:()=>{if(h===host)p.loadVideoById(span())},onError:()=>h===host&&fail(),onApiChange:caps,
-    // At the end the picture goes back to the start, ready to play the same seconds again.
-    onStateChange:e=>{if(h!==host)return;if(e.data===1||!cap)caps();if(e.data===1){bad=0;p.setPlaybackRate(rate)}state(e.data===1||e.data===3);if(e.data===0){if(!done)p.cueVideoById(span());else if(Date.now()-fresh>1200)done()}}}})}).catch(()=>h===host&&fail())},
-  play(r){if(!p?.loadVideoById)return toast('The clip is still loading.');rate=r;load()},
-  next(x){c=x;if(p?.loadVideoById)load()},at(s){if(!p?.loadVideoById)return toast('The clip is still loading.');load({startSeconds:Math.max(c.a,s)})},
-  flip(){if(!p?.getPlayerState)return toast('The clip is still loading.');if(T.on)p.pauseVideo();else if(p.getPlayerState()===2)p.playVideo();else load()},
-  slow(){rate=rate<1?1:.75;p?.setPlaybackRate?.(rate);return rate<1},go(t){if(!p?.loadVideoById)return toast('The clip is still loading.');load({startSeconds:Math.max(c.a,Math.min(c.b-.6,c.a+t))})},
-  pos(){try{return Math.max(0,Math.min(c.b-c.a,(p?.getPlayerState?.()===5?c.a:p.getCurrentTime())-c.a))||0}catch{return 0}},len:()=>c?c.b-c.a:1,
+  place(){const s=$('#ytslot');if(!s){host?.remove();host=p=c=done=null;want=false;T.on=false;return}if(T.err){s.innerHTML='<p>The clip could not open. Check the internet connection, then open it again.</p>';return}if(!host)return;const r=s.getBoundingClientRect();Object.assign(host.style,{left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'})},
+  open(k,then){c=typeof k==='string'?clipBy(k):k;done=then;bad=tries=0;T.err=cap=T.on=want=over=false;rate=1;host?.remove();host=document.createElement('div');host.className='yth';host.append(fullBar());document.body.append(host);since=Date.now();make()},
+  play(r){if(busy())return;rate=r;p.setPlaybackRate(r);from(c.a)},
+  next(x){c=x;if(p?.loadVideoById)from(c.a)},at(s){if(!busy())from(Math.max(c.a,s))},
+  flip(){if(busy())return;if(want){if(p.getPlayerState()!==1&&Date.now()-since<4000)return;want=false;p.pauseVideo();state(false)}else if(over||vid!==c.id||p.getPlayerState()!==2)from(c.a);else{want=true;since=Date.now();state(true);p.playVideo()}},
+  slow(){rate=rate<1?1:.75;p?.setPlaybackRate?.(rate);return rate<1},go(t){if(!busy())from(Math.max(c.a,Math.min(c.b-.6,c.a+t)))},
+  pos(){try{return over?c.b-c.a:vid!==c.id?0:Math.max(0,Math.min(c.b-c.a,p.getCurrentTime()-c.a))||0}catch{return 0}},len:()=>c?c.b-c.a:1,
   now(){try{return p?.getPlayerState?.()===1?p.getCurrentTime():-1}catch{return -1}},
   caps(){cap=!cap;if(p)caps();return cap}});
  addEventListener('resize',()=>T.place());return T})();
