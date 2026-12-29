@@ -80,7 +80,7 @@ const TV=(()=>{const el=document.createElement('div');el.className='tv';el.inner
  setInterval(()=>{if(T.on)prog()},120);addEventListener('pagehide',()=>T.stop());
  T.voiceOf=voiceOf;return T})();
 // render() rewrites the page, so the screen moves into its place afterwards.
-const mountTV=()=>{const s=$('#tvslot');if(s){if(TV.el.parentNode!==s)s.append(TV.el)}else{TV.stop();TV.el.remove()}YTP.place();if(S.view!=='prac'&&PV.live){PV.live=false;PV.stop()}};
+const mountTV=()=>{const s=$('#tvslot');if(s){if(TV.el.parentNode!==s)s.append(TV.el)}else{TV.stop();TV.el.remove()}YTP.place();RV.place();if(S.view!=='prac'&&PV.live){PV.live=false;PV.stop()}};
 
 // ---- the tab, the shelf and the watch page ----
 const vcard=(v,sub)=>`<button class="vc" id="v-${v.id.replace(':','_')}" data-a="watch" data-v="${v.id}"><span class="th"><img src="img/tv/${v.p}.webp" alt="" loading="lazy"><span class="pps c${castOf(v).length}">${castOf(v).map(person).join('')}</span><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M19 14.5V33.5L35 24Z" fill="var(--n)"/></svg><em>${mmss(vidSec(v))}</em></span><b>${esc(v.t)}</b>${sub?`<small>${sub}</small>`:''}</button>`;
