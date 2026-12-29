@@ -198,3 +198,4 @@ header .wrap{justify-content:flex-start;gap:20px}.logo,.burger,.back,.x,.how,.df
 @media(hover:hover){.pc:hover{background:var(--s2)}.rc.on:hover{background:var(--p2);color:#fff}.rop button:hover:not(:disabled){background:var(--s)}}
 .sel{background:var(--n);color:#fff}#now{display:flex;align-items:center;gap:8px}#now .hr{margin:-10px -12px -10px 0;flex:none}.pbx>.m+.row{margin-top:14px}.big1{margin-bottom:18px}.fbk button{margin-top:14px}.dk+p{margin-top:0}
 @media(hover:hover){.sel:hover{background:var(--n)}}
+.fm{margin-top:26px;padding-top:0;border-top:0}.tvs{margin-top:48px;padding-top:32px;border-top:1px solid var(--s)}.tvs>h2{margin:0}
