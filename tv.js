@@ -94,13 +94,14 @@ const clipBy=k=>clipsIn(byId(String(k).split(':')[0])).find(c=>c.key===k);
 // An iframe starts again when it moves in the page, so it stays in one place and is laid over its slot.
 const YTP=(()=>{let host,p,c,ready,rate=1,cap=false,done,bad=0,vid,want=false,over=false,since=0,tries=0,capd=false;const T={on:false};
  const api=()=>ready??=new Promise((ok,no)=>{if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ready=null;no()};document.head.append(s);setTimeout(no,12000)});
- const fail=()=>{want=false;if(done&&++bad<5){done();return}T.err=true;host?.remove();host=p=null;T.place()};
+ const fail=()=>{want=false;if(!c){host?.remove();host=p=null;return}if(done&&++bad<5){done();return}T.err=true;host?.remove();host=p=null;T.place()};
  const state=v=>{if(T.on!==v){T.on=v;T.onplay?.(v)}};
  const caps=()=>{try{if(cap){p.loadModule('captions');p.setOption('captions','track',{languageCode:'en'})}else if((p.getOptions?.()||[]).includes('captions'))p.unloadModule('captions')}catch{}};
  // Moves inside the video that is already open, and loads a video only when it is a different one. Loading the same video again left a black screen.
  const from=t=>{want=true;over=false;since=Date.now();state(true);if(vid===c.id){p.seekTo(t,true);p.playVideo()}else{vid=c.id;capd=false;wait(true);p.loadVideoById({videoId:c.id,startSeconds:t})}};
  // While a clip loads, its picture shows with a turning ring.
  const wait=v=>{const w=host?.querySelector('.ywt');if(w){w.hidden=!v;if(v)w.style.backgroundImage=`url(https://i.ytimg.com/vi/${c.id}/hqdefault.jpg)`}};
+ const box=()=>{host=document.createElement('div');host.className='yth';host.innerHTML='<div class="ywt"><i></i></div>';host.append(fullBar());document.body.append(host)};
  const end=()=>{want=false;over=true;state(false);if(done)done();else p.pauseVideo()};
  const busy=()=>{if(p?.loadVideoById)return false;toast('The clip is still loading.');return true};
  const make=()=>{const h=host;p=null;vid=null;h.querySelector('iframe')?.remove();let d=h.querySelector('.ytb');if(!d){d=document.createElement('div');d.className='ytb';h.prepend(d)}
@@ -112,8 +113,8 @@ const YTP=(()=>{let host,p,c,ready,rate=1,cap=false,done,bad=0,vid,want=false,ov
  Object.assign(T,{
   place(){const s=$('#ytslot');if(!s){
    // The player stays ready behind the page, so the next clip opens faster.
-   if(host&&host.style.display!=='none'){if(isFull())fullOff();host.style.display='none';try{p?.pauseVideo?.()}catch{}}c=done=null;want=false;T.on=false;return}if(T.err){s.innerHTML='<p>The clip could not open. Check the internet connection, then open it again.</p>';return}if(!host)return;const r=s.getBoundingClientRect();Object.assign(host.style,{left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'})},
-  open(k,then){c=typeof k==='string'?clipBy(k):k;done=then;bad=tries=0;T.err=cap=T.on=want=over=false;rate=1;if(host){host.style.display='';wait(true);if(p?.loadVideoById)return from(c.a);since=Date.now();return}host=document.createElement('div');host.className='yth';host.innerHTML='<div class="ywt"><i></i></div>';host.append(fullBar());document.body.append(host);since=Date.now();wait(true);make()},
+   if(host&&host.style.display!=='none'){if(isFull())fullOff();host.style.display='none';try{p?.pauseVideo?.()}catch{}}c=done=null;want=false;T.on=false;if(!host&&navigator.onLine&&(S.view==='shelf'||S.view==='unit'&&S.tab==='tv')){box();host.style.display='none';make()}return}if(T.err){s.innerHTML='<p>The clip could not open. Check the internet connection, then open it again.</p>';return}if(!host)return;const r=s.getBoundingClientRect();Object.assign(host.style,{left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'})},
+  open(k,then){c=typeof k==='string'?clipBy(k):k;done=then;bad=tries=0;T.err=cap=T.on=want=over=false;rate=1;if(host){host.style.display='';wait(true);if(p?.loadVideoById)return from(c.a);since=Date.now();return}box();since=Date.now();wait(true);make()},
   play(r){if(busy())return;rate=r;p.setPlaybackRate(r);from(c.a)},
   next(x){c=x;if(p?.loadVideoById)from(c.a)},at(s){if(!busy())from(Math.max(c.a,s))},
   flip(){if(busy())return;if(want){if(p.getPlayerState()!==1&&Date.now()-since<4000)return;want=false;p.pauseVideo();state(false)}else if(over||vid!==c.id||p.getPlayerState()!==2)from(c.a);else{want=true;since=Date.now();state(true);p.playVideo()}},
