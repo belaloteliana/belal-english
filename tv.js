@@ -77,6 +77,8 @@ const TV=(()=>{const el=document.createElement('div');el.className='tv';el.inner
  q('.ccb').onclick=()=>{T.cap=!T.cap;if(T.mode==='watch'){S.cc=T.cap;save()}T.sync()};
  q('.fs').onclick=()=>{const f=document.fullscreenElement;Promise.resolve(f?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)).catch(()=>{})};
  q('.bgp').onerror=e=>e.target.style.visibility='hidden';q('.bgp').onload=e=>e.target.style.visibility='';
+ // Tap a part of the bar to go to that sentence.
+ q('.pg').onclick=e=>{const k=[...q('.pg').children].indexOf(e.target.closest('b'));if(k<0||T.mode!=='watch')return;halt();T.mute=T.end=false;q('.ttl').classList.remove('on');T.go(k)};
  setInterval(()=>{if(T.on)prog()},120);addEventListener('pagehide',()=>T.stop());
  T.voiceOf=voiceOf;return T})();
 // render() rewrites the page, so the screen moves into its place afterwards.
@@ -85,7 +87,7 @@ const mountTV=()=>{const s=$('#tvslot');if(s){if(TV.el.parentNode!==s)s.append(T
 // ---- the tab, the shelf and the watch page ----
 const vcard=(v,sub)=>`<button class="vc" id="v-${v.id.replace(':','_')}" data-a="watch" data-v="${v.id}"><span class="th"><img src="img/tv/${v.p}.webp" alt="" loading="lazy"><span class="pps c${castOf(v).length}">${castOf(v).map(person).join('')}</span><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M19 14.5V33.5L35 24Z" fill="var(--n)"/></svg><em>${mmss(vidSec(v))}</em></span><b>${esc(v.t)}</b>${sub?`<small>${sub}</small>`:''}</button>`;
 const kind=v=>v.own?'Your video':v.l.some(l=>l[0])?'Conversation':+v.id.split(':')[1]===2?'Story':'One speaker';
-const tabs=()=>`<div class="tabs" role="tablist"><button id="tb0" role="tab" data-a="tab" data-v="games" aria-selected="${!/tv|prac/.test(S.tab)}">Games</button><button id="tb1" role="tab" data-a="tab" data-v="tv" aria-selected="${S.tab==='tv'}">Bill TV</button><button id="tb2" role="tab" data-a="tab" data-v="prac" aria-selected="${S.tab==='prac'}">Practice</button></div>`;
+const tabs=()=>`<div class="tabs" role="tablist"><button id="tb0" role="tab" data-a="tab" data-v="games" aria-selected="${!/tv|prac|words/.test(S.tab)}">Games</button><button id="tb3" role="tab" data-a="tab" data-v="words" aria-selected="${S.tab==='words'}">Words</button><button id="tb1" role="tab" data-a="tab" data-v="tv" aria-selected="${S.tab==='tv'}">Bill TV</button><button id="tb2" role="tab" data-a="tab" data-v="prac" aria-selected="${S.tab==='prac'}">Practice</button></div>`;
 // ---- film moments, played by YouTube's own player between two times ----
 const clipsIn=u=>(CLIPS[u.id]||[]).map((c,i)=>({...c,u,key:u.id+':f'+i})), clipsOf=u=>u.rev?inRev(u).flatMap(clipsIn):clipsIn(u);
 const clipBy=k=>clipsIn(byId(String(k).split(':')[0])).find(c=>c.key===k);
@@ -105,12 +107,22 @@ const YTP=(()=>{let host,p,c,ready,rate=1,cap=false,done,bad=0,fresh=0;const T={
   play(r){if(!p?.loadVideoById)return toast('The clip is still loading.');rate=r;load()},
   next(x){c=x;if(p?.loadVideoById)load()},at(s){if(!p?.loadVideoById)return toast('The clip is still loading.');load({startSeconds:Math.max(c.a,s)})},
   flip(){if(!p?.getPlayerState)return toast('The clip is still loading.');if(T.on)p.pauseVideo();else if(p.getPlayerState()===2)p.playVideo();else load()},
-  slow(){rate=rate<1?1:.75;p?.setPlaybackRate?.(rate);return rate<1},now(){try{return p?.getPlayerState?.()===1?p.getCurrentTime():-1}catch{return -1}},
+  slow(){rate=rate<1?1:.75;p?.setPlaybackRate?.(rate);return rate<1},go(t){if(!p?.loadVideoById)return toast('The clip is still loading.');load({startSeconds:Math.max(c.a,Math.min(c.b-.6,c.a+t))})},
+  pos(){try{return Math.max(0,Math.min(c.b-c.a,(p?.getPlayerState?.()===5?c.a:p.getCurrentTime())-c.a))||0}catch{return 0}},len:()=>c?c.b-c.a:1,
+  now(){try{return p?.getPlayerState?.()===1?p.getCurrentTime():-1}catch{return -1}},
   caps(){cap=!cap;if(p)caps();return cap}});
  addEventListener('resize',()=>T.place());return T})();
+// The bar under a clip: play or pause, start again, and drag to any point.
+const SKI={play:'<path d="M7 4.5V19.5L20 12Z"/>',pause:'<rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/>'};
+const skBar=()=>`<div class="skb" dir="ltr"><button type="button" class="skp" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SKI.play}</svg></button><button type="button" class="ska" aria-label="Play from the start"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12.6 1L7 5L12.6 9Z"/></svg></button><input type="range" class="skr" min="0" max="1000" value="0" step="1" aria-label="Move to a point in the clip"><span>0:00</span></div>`;
+{let held=null;const paint=b=>{const i=b.querySelector('.skr'),L=YTP.len(),t=held===i?i.value/1000*L:YTP.pos();if(held!==i)i.value=t/L*1000;i.style.setProperty('--f',i.value/10+'%');b.querySelector('span').textContent=`${mmss(Math.floor(t+.2))} / ${mmss(Math.round(L))}`;const p=b.querySelector('.skp');if(p.dataset.s!==''+YTP.on){p.dataset.s=YTP.on;p.setAttribute('aria-label',YTP.on?'Pause':'Play');p.firstChild.innerHTML=SKI[YTP.on?'pause':'play']}};
+ setInterval(()=>document.querySelectorAll('.skb').forEach(paint),150);
+ addEventListener('input',e=>{if(e.target.matches?.('.skr')){held=e.target;paint(held.parentNode)}});
+ addEventListener('change',e=>{if(e.target.matches?.('.skr')){const v=e.target.value/1000*YTP.len();held=null;YTP.go(v)}});
+ addEventListener('click',e=>{const b=e.target.closest?.('.skp,.ska');if(b)b.matches('.skp')?YTP.flip():YTP.go(0)})}
 const ccard=(c,sub)=>`<button class="vc" id="v-${c.key.replace(':','_')}" data-a="clip" data-v="${c.key}"><span class="th cl"><img src="https://i.ytimg.com/vi/${c.id}/mqdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M19 14.5V33.5L35 24Z" fill="var(--n)"/></svg><em>${mmss(Math.ceil(c.b-c.a))}</em></span><b>${esc(c.w)}</b><small>${esc(c.f)}${sub?', '+sub:''}</small></button>`;
 const moments=u=>{const L=clipsOf(u);return L.length?`<section class="fm"><div class="fh"><h2>Film moments</h2><button class="go" id="pall" data-a="scene" data-v="u${u.id}">Play all</button></div><p>Tap a picture to play a few seconds of a real film, with a word from ${u.rev?'these units':'this unit'}.</p><div class="vg">${L.map(c=>ccard(c,u.rev?'Unit '+c.u.n:'')).join('')}</div></section>`:''};
-const clipv=()=>{const c=clipBy(S.w),m=one(c.u).words.find(w=>w[0]===c.w);return `<main class="wrap page wp">${crumb('totv','Bill TV')}<div class="tvg"><div><div id="ytslot"></div><div class="row btns"><button class="go" id="yp" data-a="yplay" data-v="1">Play</button><button id="ys" data-a="yplay" data-v="0.75">Slowly</button><button id="yc" data-a="ycap" aria-pressed="${!!S.ycap}">Captions</button>${fullBtn()}</div></div><div><p class="m">Listen for this word</p><h1>${esc(c.w)}</h1>${m?`<p>${esc(m[1])}</p>`:''}<p class="m">${esc(c.f)}. Played by YouTube from the ${esc(c.c)} channel.</p></div></div></main>`};
+const clipv=()=>{const c=clipBy(S.w),m=one(c.u).words.find(w=>w[0]===c.w);return `<main class="wrap page wp">${crumb('totv','Bill TV')}<div class="tvg"><div><div id="ytslot"></div><p class="wcp"></p>${skBar()}<div class="row btns"><button class="go" id="yp" data-a="yplay" data-v="1">Play</button><button id="ys" data-a="yplay" data-v="0.75">Slowly</button><button id="yc" data-a="ycap" aria-pressed="${!!S.ycap}">Captions</button>${fullBtn()}</div></div><div><p class="m">Listen for this word</p><h1>${esc(c.w)}</h1>${m?`<p>${esc(m[1])}</p>`:''}<p class="m">${esc(c.f)}. Played by YouTube from the ${esc(c.c)} channel.</p></div></div></main>`};
 
 // Each word opens a search on PlayPhrase, a site of film lines a few seconds long. It allows no embedding, so these are links.
 const films=u=>u.rev||!u.words.length?'':`<section class="fl"><h2>Hear it in films</h2><p>Tap a word. PlayPhrase opens in a new tab and plays short film lines with that word.</p><ul>${u.words.map(([w])=>`<li><a href="https://www.playphrase.me/#/search?q=${encodeURIComponent(w)}&language=en" target="_blank" rel="noopener noreferrer"${w.length>10?` class="lg"`:""}>${esc(w)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5 6 18"/></svg></a></li>`).join('')}</ul><p class="m">The lines come from real films and series, so listen to them yourself before class.</p></section>`;
