@@ -13,7 +13,7 @@ Object.assign(A,{async inst(){S.menu=false;if(askInst){const e=askInst;askInst=n
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active?.postMessage('pics'),4000)).catch(()=>{}));
 // An installed app stays open in the background, so look for a new version every time it comes back to the front.
 const UPD=(()=>{const ver=t=>t.match(/app\.js\?v=(\w+)/)?.[1],mine=ver(document.documentElement.innerHTML);let next='',last=0,busy=0;
- const go=()=>{try{sessionStorage.upd=JSON.stringify({n:next,v:S.view,u:S.unit,l:S.lvl,t:S.tab})}catch{}location.reload()};
+ const go=()=>{try{sessionStorage.upd=JSON.stringify({n:next,v:/game|teams/.test(S.view)?'unit':S.view,u:S.unit,l:S.lvl,t:S.tab})}catch{}location.reload()};
  const bar=()=>{if($('#upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');d.innerHTML='<span>There is a new version of Bill.</span><button>Update</button>';d.lastChild.onclick=go;document.body.append(d)};
  const look=async()=>{if(!mine||busy||document.hidden||Date.now()-last<20000)return;busy=1;last=Date.now();try{const r=await fetch('./',{cache:'no-store',headers:{'x-new':'1'}}),v=r.ok&&ver(await r.clone().text());if(v&&v!==mine){next=v;for(const k of await caches.keys())if(/^bill-(?!img|font)/.test(k))await(await caches.open(k)).put('./',r.clone());let tried='';try{tried=JSON.parse(sessionStorage.upd||'{}').n}catch{}
   if(tried!==v&&/^(home|levels|level|unit|tv|inst)$/.test(S.view)&&!S.nv&&!S.menu&&!S.setup)go();else bar()}}catch{}busy=0};
