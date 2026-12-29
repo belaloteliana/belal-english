@@ -265,3 +265,6 @@ header .wrap{justify-content:flex-start;gap:20px}.logo,.burger,.back,.x,.how,.df
 .fnp{display:flex;align-items:flex-end;gap:16px;margin:10px 0 18px}.fnp .pps{position:static;width:110px;height:auto;flex:none;border-radius:50%;overflow:hidden;background:var(--s)}.fnp .pps .pp{width:100%;height:auto;display:block}.fnp .bb{font-size:clamp(20px,2.4vw,30px);margin:0 0 18px}
 .fln{min-height:1.3em}.fln .yes{color:var(--ok)}.fln u{display:inline-block;border-bottom:3px solid var(--l);height:.9em;text-decoration:none}.fln .fw,.fln .fw:hover:not(:disabled){font:inherit;letter-spacing:inherit;background:none;color:#a5263a;padding:0;min-height:0;border-radius:0;text-decoration:underline wavy .05em;text-underline-offset:.18em}.frs{font-size:20px;font-weight:600;color:#a5263a}.frs.ok{color:var(--ok)}
 .fnr{margin-top:12px}.fnn{margin-top:20px;max-width:62ch}
+/* The name of each group of units has its own colour, so it stands out from the units under it. */
+.lvp .gh b,.lvp .gh i,.lvp .open .gh i{color:var(--rt)}.lvp .gh:hover b{color:var(--rt);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.lvp .ui:hover b,.lvp .ui:hover i,.lvp .ui:hover em{color:var(--ink)!important;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
