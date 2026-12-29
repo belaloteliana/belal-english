@@ -15,16 +15,12 @@ const FSC={
 {"f":"Nanny McPhee","c":"Universal Pictures","id":"RUKc3NxdW3w","a":140,"b":200,"w":[["children",143,5],["get up",165,16],["exactly",168,15],["get dressed",169,16],["dress",169,29],["question",173,14],["Mr.",190,2]]},
 {"f":"Cheaper by the Dozen 2","c":"Movieclips","id":"FccBG82Ocds","a":23,"b":83,"w":[["started",27,35],["until",36,24],["eyes",40,6],["car",63,25],["wife",65,5],["tea",71,8],["tennis",76,37]]},
 {"f":"Catch Me If You Can","c":"Movieclips","id":"Zb8exHKOaK0","a":12,"b":102,"w":[["wanted",15,34],["always",23,19],["family",26,5],["wear",31,29],["leave",49,3],["weekend",52,16],["hotel",63,23],["door",64,12],["sorry",70,1],["listen",74,14],["wallet",92,28]]},
-{"f":"Hitch","c":"Movieclips","id":"ur0U4xN0d_A","a":23,"b":113,"w":[["month",28,18],["buy",30,13],["exactly",77,15],["teacher",85,14],["adult",88,7],["suggest",88,35],["instead",90,35],["money",92,28],["enough",96,29],["finished",98,35],["Mr.",107,2],["Mrs.",107,2]]},
-{"f":"Kramer vs. Kramer","c":"Movieclips","id":"Cw1YwZlfijg","a":0,"b":120,"w":[["breakfast",2,9],["coffee",10,8],["egg",12,9],["milk",16,8],["watch",27,14],["hair",55,6],["too",60,37],["hot",67,36],["bread",81,9],["always",90,19],["restaurant",114,11]]},
-{"f":"Marley & Me","c":"Rotten Tomatoes","id":"Ws-9ra38AlI","a":54,"b":129,"w":[["dog",58,5],["phone",65,3],["dessert",65,11],["December",74,18],["family",75,5],["gift",76,27],["boy",90,7],["better",113,31],["clothes",126,27]]},
-{"f":"Legally Blonde","c":"Amazon MGM Studios","id":"PlOx9obQ2yg","a":9,"b":69,"w":[["schedule",11,19],["calendar",18,12],["formal",23,31],["trip",24,25],["name",52,2],["month",62,18]]}],
+{"f":"Kramer vs. Kramer","c":"Movieclips","id":"Cw1YwZlfijg","a":0,"b":120,"w":[["breakfast",2,9],["coffee",10,8],["egg",12,9],["milk",16,8],["watch",27,14],["hair",55,6],["too",60,37],["hot",67,36],["bread",81,9],["always",90,19],["restaurant",114,11]]}],
 2:[
 {"f":"Marley & Me","c":"Movieclips","id":"w9sO9o8LNvQ","a":8,"b":128,"w":[["wrote",12,9],["bought",21,5],["hope",24,22],["got",27,8],["teenager",44,38],["kitchen",53,32],["invite",80,26],["visit",81,1],["drove",89,9],["airport",90,1],["bathroom",95,14],["dark",97,33],["table",123,17]]},
 {"f":"Diary of a Wimpy Kid","c":"Movieclips","id":"wW0L86VZScs","a":0,"b":75,"w":[["responsibility",6,8],["build",11,34],["weights",13,28],["equipment",16,31],["train",17,7],["shape",22,29],["gain",48,29],["join",50,31],["class",51,31],["all right",61,18]]},
 {"f":"Kramer vs. Kramer","c":"Movieclips","id":"Cw1YwZlfijg","a":29,"b":134,"w":[["best",32,16],["got",35,8],["often",36,2],["all right",40,18],["bring",57,11],["cook",60,19],["pan",64,19],["fast",75,18],["forget",96,11],["important",97,29],["fun",101,13],["kitchen",104,32],["taste",106,21],["world",115,6],["remember",130,11]]},
 {"f":"Home Alone","c":"Movieclips","id":"_qu4ZBCU6Fc","a":0,"b":60,"w":[["glad",3,35],["news",4,26],["happy",19,16],["song",26,25],["enjoy",41,16],["toothbrush",47,12],["find",47,23],["shape",55,29]]},
-{"f":"Legally Blonde","c":"Amazon MGM Studios","id":"PlOx9obQ2yg","a":2,"b":77,"w":[["class",10,31],["schedule",11,2],["map",11,13],["event",16,38],["trip",24,1],["maybe",34,13],["welcome",43,35],["got",72,8]]},
 {"f":"Shrek","c":"Movieclips","id":"em9lziI07M4","a":0,"b":75,"w":[["world",3,6],["finger",12,22],["fun",24,13],["game",41,27],["paid",46,9],["break",53,23],["bored",72,25]]},
 {"f":"Encanto","c":"Disney","id":"Yp5nPGWWMh4","a":12,"b":117,"w":[["tonight",14,1],["find",16,23],["myself",22,34],["floor",33,33],["got",39,8],["generation",40,39],["welcome",64,35],["remember",81,11],["all right",82,18],["future",102,39],["recipe",114,21]]},
 {"f":"Madagascar","c":"Movieclips","id":"ApuFuuCJc3s","a":50,"b":125,"w":[["world",53,6],["place",71,33],["chips",84,21],["happen",88,23],["run",93,2],["hungry",107,19],["hate",111,25],["got",122,8]]},
@@ -34,36 +30,43 @@ const FSC={
 {"f":"Cars","c":"Disney Jr.","id":"fdGWRq1dVBA","a":592,"b":652,"w":[["idea",598,29],["better",629,22],["bought",637,5],["offer",642,31],["train",644,7],["lose",647,23],["got",648,8],["hope",648,22]]},
 {"f":"Encanto","c":"Disney","id":"tQwVKr8rCYw","a":47,"b":137,"w":[["break",52,23],["carry",95,15],["hurt",103,22],["weight",124,29],["simple",135,39]]}],
 3:[
-{"f":"Legally Blonde","c":"Amazon MGM Studios","id":"PlOx9obQ2yg","a":9,"b":69,"w":[["schedule",11,34],["list",12,6],["event",16,5],["missing",19,18],["cruise",36,8],["welcome",43,6],["month",62,2]]},
 {"f":"Shrek 2","c":"Movieclips","id":"vaJ2yQC_ktY","a":181,"b":241,"w":[["appointment",213,23],["club",232,38],["join",232,38],["until",235,4],["save",235,35],["sorry",237,3],["position",238,4]]},
 {"f":"Marley & Me","c":"Movieclips","id":"w9sO9o8LNvQ","a":8,"b":128,"w":[["park",19,8],["introduce",41,1],["clean",48,23],["overcooked",54,14],["visit",81,6],["volunteer",99,36],["flat",114,27],["celebrate",120,6]]},
-{"f":"Hitch","c":"Movieclips","id":"ur0U4xN0d_A","a":0,"b":105,"w":[["respond",3,3],["seen",6,1],["introduce",27,1],["month",28,2],["waste",75,36],["taken",86,1],["suggest",88,8],["instead",90,13]]},
 {"f":"Cars","c":"Disney Jr.","id":"Z99mQ5jnjsk","a":12,"b":87,"w":[["engine",17,27],["month",30,2],["tow",30,27],["proud",56,3],["welcome",66,6],["congratulations",71,3],["somewhere",77,12],["tire",83,27]]},
 {"f":"Peppa Pig","c":"Peppa Pig's Pretend Play","id":"83r-mGoogxY","a":243,"b":299,"w":[["tent",244,11],["gone",246,2],["safe",266,11],["expert",269,39],["camping",273,11]]},
 {"f":"Encanto","c":"Disney","id":"Yp5nPGWWMh4","a":0,"b":120,"w":[["amazing",24,28],["design",43,9],["welcome",64,6],["relax",83,11],["weather",93,37]]},
 {"f":"Mr. Bean","c":"Mr Bean","id":"BTlLoWdcvg8","a":521,"b":581,"w":[["event",525,5],["join",528,38],["generous",553,15],["member",558,38],["available",566,32],["stage",569,32]]},
 {"f":"Nanny McPhee","c":"Family Movie Picks","id":"VxGT1nIbhX4","a":0,"b":60,"w":[["satisfied",1,14],["month",5,2],["choose",27,16],["prepare",32,6],["view",36,12],["decide",49,7]]},
 {"f":"Cloudy with a Chance of Meatballs","c":"Movieclips","id":"uuWIaDATbnE","a":0,"b":60,"w":[["news",34,3],["weather",34,37],["taken",36,1],["island",51,8],["cruise",52,8],["everywhere",53,12]]},
-{"f":"Cheaper by the Dozen","c":"Rotten Tomatoes","id":"2LwjwECAGhw","a":32,"b":107,"w":[["aisle",43,16],["clean",43,23],["seen",49,1],["sorry",51,3],["report",66,36],["salary",98,2]]},
-{"f":"Julie & Julia","c":"Rotten Tomatoes","id":"J7GI-PrBtlw","a":27,"b":102,"w":[["form",33,7],["insurance",33,24],["lose",45,3],["project",70,33],["discover",86,9]]}]};
+{"f":"Cheaper by the Dozen","c":"Rotten Tomatoes","id":"2LwjwECAGhw","a":32,"b":107,"w":[["aisle",43,16],["clean",43,23],["seen",49,1],["sorry",51,3],["report",66,36],["salary",98,2]]}]};
 const unitOf=(l,n)=>byId(l+'-'+n), meanOf=(u,w)=>one(u).words.find(x=>x[0]===w)?.[1]||'';
 const sceneBy=k=>{const m=/^s(\d):(\d+)$/.exec(k||''),c=m&&FSC[m[1]]?.[m[2]];return c?{...c,k,l:+m[1]}:null};
 const scenesIn=l=>FSC[l].map((_,i)=>sceneBy(`s${l}:${i}`));
 // ---- Play all: the clips of a unit (u1-5) or of a level (l1), one after another ----
-const listOf=k=>k[0]==='u'?clipsOf(byId(k.slice(1))):ALL[k[1]].filter(u=>!u.rev).flatMap(clipsIn);
-const openSc=(k,back)=>{const s=sceneBy(k),L=s?null:/^(u\d-\d+|l\d)$/.test(k||'')&&listOf(k);if(!s&&!L?.length)return false;
+// Film practice in a review unit: three clips from each of its units. After each clip the film stops, and the student says the sentence.
+const filmPick=u=>inRev(u).flatMap(x=>{const L=clipsIn(x),o=[];for(const f of[0,.4,.8]){const c=L.slice(Math.floor(L.length*f)).find(c=>!o.includes(c)&&!o.some(y=>y.f===c.f))||L.find(c=>!o.includes(c));if(c)o.push(c)}return o});
+const talkSec=c=>c.b-c.a+2.5,filmSec=u=>filmPick(u).reduce((n,c)=>n+c.b-c.a+talkSec(c)+1.6,0);
+const filmCard=u=>{if(!u.rev||u.l!==3&&u.id[0]!=='3')return'';const L=filmPick(u);return `<button class="rvc" id="flc" data-a="scene" data-v="p${u.id}"><span class="th cl"><img src="https://i.ytimg.com/vi/${L[0].id}/mqdefault.jpg" alt=""><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M19 14.5V33.5L35 24Z" fill="var(--n)"/></svg><em>${Math.round(filmSec(u)/60)} min</em></span><span><b>Film practice: watch and say</b><small>${L.length} short clips from real films, with words from units ${u.n-9} to ${u.n-1}. The film stops after each clip, and you say it.</small></span></button>`};
+let turnT=0;const turnOff=()=>{clearInterval(turnT);turnT=0;if(EAR.on)EAR.stop();const e=$('#ftn');if(e){e.className='ftn';e.innerHTML='<span>Listen to the clip.</span>'}};
+const turnNow=()=>{YTP.hold();clearInterval(turnT);const k=S.sc.k,i=S.sc.i,c=listOf(k)[i],ms=talkSec(c)*1000,t0=Date.now();let msg='Say what you heard.',ear=!!S.fmic&&EAR.has,extra=0;
+ const show=()=>{const e=$('#ftn');if(!e)return;const h=`<b>Your turn</b><span>${esc(msg)}</span><i><u></u></i>`;if(e.dataset.h!==h||!e.classList.contains('on')){e.dataset.h=h;e.className='ftn on';e.innerHTML=h}e.querySelector('u').style.width=Math.max(0,100-(Date.now()-t0)/(ms+extra)*100)+'%'};
+ if(ear)EAR.hear(c.w,ms-300,null,(j,err)=>{ear=false;if(S.sc?.i!==i||!turnT)return;extra=1500;msg=err?EAR.why(err):j.all?`Good. I heard “${c.w}”.`:`I did not hear “${c.w}”. Say it with me next time.`});
+ show();fullWord('Your turn');turnT=setInterval(()=>{if(S.view!=='scene'||S.sc.k!==k||S.sc.i!==i)return turnOff();show();if(Date.now()-t0>ms+extra&&!ear){turnOff();fstep(1)}},80)};
+const afterClip=()=>S.sc.k[0]==='p'?turnNow():fstep(1);
+const listOf=k=>k[0]==='p'?filmPick(byId(k.slice(1))):k[0]==='u'?clipsOf(byId(k.slice(1))):ALL[k[1]].filter(u=>!u.rev).flatMap(clipsIn);
+const openSc=(k,back)=>{const s=sceneBy(k),L=s?null:/^([up]\d-\d+|l\d)$/.test(k||'')&&listOf(k);if(!s&&!L?.length)return false;
  const l=s?s.l:+k[1];setLv(l);TV.stop();S.view='scene';S.ycap=S.ysl=false;S.nv=null;S.sc={k,i:0,from:back?S.sc?.from||'tv':S.view0||'tv'};
- if(!s){S.sc.i=k[0]==='l'?Math.min(S.pall?.[l]||0,L.length-1):0}
- YTP.open(s||L[S.sc.i],s?null:()=>fstep(1));return true};
-const fstep=(d,to)=>{if(S.view!=='scene')return;const L=listOf(S.sc.k),i=to??S.sc.i+d;if(i<0)return;if(i>=L.length){S.sc.i=0;keepAt();YTP.open(L[0],()=>fstep(1));toast('That was the last clip.');render();return}S.sc.i=i;keepAt();YTP.next(L[i]);render();fullSync()};
-const keepAt=()=>{if(S.sc.k[0]==='l'){(S.pall??={})[S.sc.k[1]]=S.sc.i;save()}};
+ if(!s){S.sc.i=k[0]==='u'?0:Math.min(S.pall?.[k[0]==='l'?l:k]||0,L.length-1)}
+ YTP.open(s||L[S.sc.i],s?null:afterClip);return true};
+const fstep=(d,to)=>{if(S.view!=='scene')return;turnOff();const L=listOf(S.sc.k),i=to??S.sc.i+d;if(i<0)return;if(i>=L.length){S.sc.i=0;keepAt();YTP.open(L[0],afterClip);toast(S.sc.k[0]==='p'?'Great work! That was the last clip.':'That was the last clip.');render();return}S.sc.i=i;keepAt();YTP.next(L[i]);render();fullSync()};
+const keepAt=()=>{const k=S.sc.k;if(k[0]!=='u'&&k[0]!=='s'){(S.pall??={})[k[0]==='l'?k[1]:k]=S.sc.i;save()}};
 const ppb=()=>`<button class="go" id="ypz" data-a="yflip">${YTP.on?'Pause':'Play'}</button>`;
 YTP.onplay=v=>document.querySelectorAll('#ypz,.ybar .bpz').forEach(b=>b.textContent=v?'Pause':'Play');
 const scenev=()=>{const k=S.sc.k,s=sceneBy(k),tail=`<button id="ysl" data-a="yslow" aria-pressed="${!!S.ysl}">Slowly</button><button id="yc" data-a="ycap" aria-pressed="${!!S.ycap}">Captions</button>${fullBtn()}`;
- const back=S.sc.from==='unit'?crumb('totv','Bill TV'):crumb('shelf','Bill TV');
+ const back=k[0]==='p'?crumb('unit',fullName(byId(k.slice(1))),k.slice(1)):S.sc.from==='unit'?crumb('totv','Bill TV'):crumb('shelf','Bill TV');
  if(s)return `<main class="wrap page wp">${back}<div class="tvg"><div><div id="ytslot"></div><p class="wcp"></p>${skBar()}<div class="row btns">${ppb()}${tail}</div></div><div><h1>${esc(s.f)}</h1><p class="m">Listen for these words. Tap a word to go to that moment.</p><ul class="sw3">${s.w.map(([w,t,n],i)=>`<li><button id="sw${i}" data-a="yat" data-v="${t}"><b>${esc(w)}</b><small>${esc(meanOf(unitOf(s.l,n),w))}</small></button></li>`).join('')}</ul><p class="m">Played by YouTube from the ${esc(s.c)} channel.</p></div></div></main>`;
  const L=listOf(k),c=L[S.sc.i];
- return `<main class="wrap page wp">${back}<div class="tvg"><div><div id="ytslot"></div><p class="wcp"></p>${skBar()}<div class="row btns">${ppb()}<button id="yb" data-a="ystep" data-v="-1" ${S.sc.i?'':'disabled'}>Back</button><button id="yn" data-a="ystep" data-v="1">Next</button>${tail}</div></div><div><p class="m">Clip ${S.sc.i+1} of ${L.length}</p><h1>${esc(c.w)}</h1><p>${esc(meanOf(c.u,c.w))}</p><p class="m">${esc(c.f)}. Played by YouTube from the ${esc(c.c)} channel.</p>${k[0]==='l'?`<label class="jmp" for="yu">Start from<select id="yu">${ALL[k[1]].filter(u=>!u.rev&&clipsIn(u).length).map(u=>`<option value="${u.id}" ${u.id===c.u.id?'selected':''}>${fullName(u)}</option>`).join('')}</select></label>`:''}</div></div></main>`};
+ return `<main class="wrap page wp">${back}<div class="tvg"><div><div id="ytslot"></div>${k[0]==='p'?'<div id="ftn" class="ftn" role="status"><span>Listen to the clip.</span></div>':''}<p class="wcp"></p>${skBar()}<div class="row btns">${ppb()}<button id="yb" data-a="ystep" data-v="-1" ${S.sc.i?'':'disabled'}>Back</button><button id="yn" data-a="ystep" data-v="1">Next</button>${tail}</div></div><div><p class="m">Clip ${S.sc.i+1} of ${L.length}</p><h1>${esc(c.w)}</h1><p>${esc(meanOf(c.u,c.w))}</p><p class="m">${esc(c.f)}. Played by YouTube from the ${esc(c.c)} channel.</p>${k[0]==='p'&&EAR.has?`<button id="fmc" data-a="fmic" aria-pressed="${!!S.fmic}">${S.fmic?'My voice is checked':'Check my voice'}</button>`:''}${k[0]==='l'?`<label class="jmp" for="yu">Start from<select id="yu">${ALL[k[1]].filter(u=>!u.rev&&clipsIn(u).length).map(u=>`<option value="${u.id}" ${u.id===c.u.id?'selected':''}>${fullName(u)}</option>`).join('')}</select></label>`:''}</div></div></main>`};
 // The word being said lights up in the list.
 // Under the film: the lesson word lights up, with its meaning, while it is being said.
 const wcap=(w,m)=>document.querySelectorAll('.wcp').forEach(e=>{const k=w||'';if(e.dataset.w===k&&e.firstChild)return;e.dataset.w=k;e.innerHTML=k?`<mark>${esc(k)}</mark><span>${esc(m||'')}</span>`:'<span>The new word lights up here.</span>'});
