@@ -6,6 +6,7 @@ const sfx=(()=>{
  let hiss;const click=(at=0,d=.04,v=.3,f=1800,to)=>{if(!hiss){hiss=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const a=hiss.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=ac.currentTime+at,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;b.type='bandpass';b.Q.value=1.2;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(b).connect(g).connect(out);s.start(t);s.stop(t+d+.02)};
  const P={
   tap(){note(520,0,.07,.1,'sine',700)},
+  pop(){const f=360+Math.random()*180;note(f,0,.075,.26,'sine',f*2.7);click(0,.018,.22,3000)},
   open(){note(440,0,.12,.09);note(660,.06,.16,.09)},
   back(){note(560,0,.1,.08);note(420,.06,.14,.08)},
   flip(){click(0,.12,.35,900,3200)},
