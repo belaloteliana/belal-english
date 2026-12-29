@@ -1,7 +1,51 @@
 // Longer things to watch: one video of every word in a level, film scenes with several words, and Play all.
 // Nothing is copied. YouTube's own player shows each scene between two times.
 // A scene is {f:film, c:channel, id:YouTube id, a:start, b:end, w:[[word, second, unit number],...]}
-const FSC={1:[],2:[],3:[]};
+const FSC={
+1:[
+{"f":"Marley & Me","c":"Movieclips","id":"w9sO9o8LNvQ","a":8,"b":128,"w":[["write",12,14],["watch",19,14],["park",19,23],["swim",19,37],["shirt",28,29],["beach",39,39],["hotel",41,23],["shop",44,27],["mall",45,13],["dinner",54,9],["read",56,14],["price",67,28],["hair",74,6],["invite",80,38],["money",85,28],["listen",90,14],["family",106,5],["buy",109,13],["furniture",111,13],["girl",113,7]]},
+{"f":"Five Easy Pieces","c":"Movieclips","id":"hdIXrF34Bz0","a":1,"b":78,"w":[["cup",5,8],["instead",5,35],["coffee",6,8],["menu",14,11],["number",15,3],["minute",23,15],["order",30,11],["sorry",31,1],["bread",47,9],["salad",58,9],["chicken",58,9]]},
+{"f":"Mrs. Doubtfire","c":"Movieclips","id":"6wC2DqFJ7UE","a":8,"b":83,"w":[["evening",12,15],["chicken",18,9],["always",19,19],["job",20,17],["office",22,3],["appointment",25,22],["boss",53,5],["moment",57,32],["money",58,28],["hot",78,36],["Mr.",79,2],["dog",79,5]]},
+{"f":"Encanto","c":"Disney","id":"Yp5nPGWWMh4","a":0,"b":105,"w":[["morning",1,15],["gift",7,27],["tonight",14,19],["leave",30,3],["drawer",32,12],["door",33,12],["family",45,5],["perfect",46,21],["relax",83,39],["weather",93,36],["temperature",96,36]]},
+{"f":"Elf","c":"Movieclips","id":"WeYA5OKAFPQ","a":61,"b":163,"w":[["all day",65,21],["exactly",74,15],["called",76,34],["phone",80,3],["cell phone",80,3],["usually",126,19],["name",128,2],["son",130,5],["too",149,37],["later",156,35]]},
+{"f":"Little","c":"Movieclips","id":"Z0sFhnkRCsQ","a":22,"b":97,"w":[["Mr.",25,2],["teacher",28,14],["student",32,14],["girl",37,7],["hair",47,6],["cancel",49,32],["young",51,7],["ticket",59,26],["bike",76,25],["read",85,14],["boy",86,7],["meet",87,1],["always",89,19]]},
+{"f":"Peppa Pig","c":"Peppa's Best Bites","id":"y7gwGO3wzYQ","a":143,"b":203,"w":[["finished",165,35],["tomorrow",166,19],["Mr.",168,2],["exciting",179,17],["eyes",183,6],["sleep",185,16],["morning",187,15],["almost",199,15]]},
+{"f":"Stuart Little","c":"Movieclips","id":"sPHeq8OM-dU","a":58,"b":133,"w":[["cat",64,5],["cup",66,8],["listen",100,14],["run",109,37],["city",116,1],["goodbye",130,3],["son",131,5]]},
+{"f":"Shrek 2","c":"Movieclips","id":"rmpFmJfEZXs","a":32,"b":92,"w":[["better",33,31],["always",35,19],["thanks",38,35],["waiter",61,11],["boy",63,7],["sorry",70,1],["Mr.",71,2],["Mrs.",71,2],["soup",71,9]]},
+{"f":"Nanny McPhee","c":"Universal Pictures","id":"RUKc3NxdW3w","a":140,"b":200,"w":[["children",143,5],["get up",165,16],["exactly",168,15],["get dressed",169,16],["dress",169,29],["question",173,14],["Mr.",190,2]]},
+{"f":"Cheaper by the Dozen 2","c":"Movieclips","id":"FccBG82Ocds","a":23,"b":83,"w":[["started",27,35],["until",36,24],["eyes",40,6],["car",63,25],["wife",65,5],["tea",71,8],["tennis",76,37]]},
+{"f":"Catch Me If You Can","c":"Movieclips","id":"Zb8exHKOaK0","a":12,"b":102,"w":[["wanted",15,34],["always",23,19],["family",26,5],["wear",31,29],["leave",49,3],["weekend",52,16],["hotel",63,23],["door",64,12],["sorry",70,1],["listen",74,14],["wallet",92,28]]},
+{"f":"Hitch","c":"Movieclips","id":"ur0U4xN0d_A","a":23,"b":113,"w":[["month",28,18],["buy",30,13],["exactly",77,15],["teacher",85,14],["adult",88,7],["suggest",88,35],["instead",90,35],["money",92,28],["enough",96,29],["finished",98,35],["Mr.",107,2],["Mrs.",107,2]]},
+{"f":"Kramer vs. Kramer","c":"Movieclips","id":"Cw1YwZlfijg","a":0,"b":120,"w":[["breakfast",2,9],["coffee",10,8],["egg",12,9],["milk",16,8],["watch",27,14],["hair",55,6],["too",60,37],["hot",67,36],["bread",81,9],["always",90,19],["restaurant",114,11]]},
+{"f":"Marley & Me","c":"Rotten Tomatoes","id":"Ws-9ra38AlI","a":54,"b":129,"w":[["dog",58,5],["phone",65,3],["dessert",65,11],["December",74,18],["family",75,5],["gift",76,27],["boy",90,7],["better",113,31],["clothes",126,27]]},
+{"f":"Legally Blonde","c":"Amazon MGM Studios","id":"PlOx9obQ2yg","a":9,"b":69,"w":[["schedule",11,19],["calendar",18,12],["formal",23,31],["trip",24,25],["name",52,2],["month",62,18]]}],
+2:[
+{"f":"Marley & Me","c":"Movieclips","id":"w9sO9o8LNvQ","a":8,"b":128,"w":[["wrote",12,9],["bought",21,5],["hope",24,22],["got",27,8],["teenager",44,38],["kitchen",53,32],["invite",80,26],["visit",81,1],["place",82,33],["drove",89,9],["airport",90,1],["bathroom",95,14],["dark",97,33],["table",123,17]]},
+{"f":"Diary of a Wimpy Kid","c":"Movieclips","id":"wW0L86VZScs","a":0,"b":75,"w":[["responsibility",6,8],["build",11,34],["weights",13,28],["equipment",16,31],["train",17,7],["shape",22,29],["gain",48,29],["join",50,31],["class",51,31],["all right",61,18]]},
+{"f":"Kramer vs. Kramer","c":"Movieclips","id":"Cw1YwZlfijg","a":29,"b":134,"w":[["best",32,16],["got",35,8],["often",36,2],["all right",40,18],["bring",57,11],["cook",60,19],["pan",64,19],["fast",75,18],["forget",96,11],["important",97,29],["fun",101,13],["kitchen",104,32],["taste",106,21],["world",115,6],["remember",130,11]]},
+{"f":"Home Alone","c":"Movieclips","id":"_qu4ZBCU6Fc","a":0,"b":60,"w":[["glad",3,35],["news",4,26],["happy",19,16],["song",26,25],["enjoy",41,16],["toothbrush",47,12],["find",47,23],["shape",55,29]]},
+{"f":"Legally Blonde","c":"Amazon MGM Studios","id":"PlOx9obQ2yg","a":2,"b":77,"w":[["class",10,31],["schedule",11,2],["map",11,13],["event",16,38],["trip",24,1],["maybe",34,13],["welcome",43,35],["got",72,8]]},
+{"f":"Shrek","c":"Movieclips","id":"em9lziI07M4","a":0,"b":75,"w":[["world",3,6],["finger",12,22],["fun",24,13],["game",41,27],["paid",46,9],["break",53,23],["place",57,33],["bored",72,25]]},
+{"f":"Encanto","c":"Disney","id":"Yp5nPGWWMh4","a":12,"b":117,"w":[["tonight",14,1],["find",16,23],["myself",22,34],["floor",33,33],["got",39,8],["generation",40,39],["welcome",64,35],["remember",81,11],["all right",82,18],["future",102,39],["recipe",114,21]]},
+{"f":"Madagascar","c":"Movieclips","id":"ApuFuuCJc3s","a":50,"b":125,"w":[["world",53,6],["place",71,33],["chips",84,21],["happen",88,23],["run",93,2],["hungry",107,19],["hate",111,25],["got",122,8]]},
+{"f":"Mr. Bean","c":"Mr Bean","id":"BTlLoWdcvg8","a":459,"b":564,"w":[["all right",463,18],["doctor",463,22],["seat",471,3],["beautiful",500,27],["event",525,38],["join",528,31],["request",540,31],["arrive",555,2],["staff",558,15],["member",558,31]]},
+{"f":"Zootopia","c":"Disney","id":"Vsjghjdt7GY","a":10,"b":70,"w":[["life",13,39],["tomorrow",27,1],["worst",32,16],["remember",38,11],["happen",39,23],["just in case",47,13],["safe",54,13]]},
+{"f":"Catch Me If You Can","c":"Movieclips","id":"Zb8exHKOaK0","a":0,"b":60,"w":[["happen",17,23],["early",28,4],["wedding",32,38],["maybe",34,13],["all right",41,18]]},
+{"f":"Cars","c":"Disney Jr.","id":"fdGWRq1dVBA","a":592,"b":652,"w":[["idea",598,29],["better",629,22],["bought",637,5],["offer",642,31],["train",644,7],["lose",647,23],["got",648,8],["hope",648,22]]},
+{"f":"Encanto","c":"Disney","id":"tQwVKr8rCYw","a":47,"b":137,"w":[["break",52,23],["carry",95,15],["hurt",103,22],["weight",124,29],["simple",135,39]]}],
+3:[
+{"f":"Legally Blonde","c":"Amazon MGM Studios","id":"PlOx9obQ2yg","a":9,"b":69,"w":[["schedule",11,34],["list",12,6],["event",16,5],["missing",19,18],["cruise",36,8],["welcome",43,6],["month",62,2]]},
+{"f":"Shrek 2","c":"Movieclips","id":"vaJ2yQC_ktY","a":181,"b":241,"w":[["appointment",213,23],["club",232,38],["join",232,38],["until",235,4],["save",235,35],["sorry",237,3],["position",238,4]]},
+{"f":"Marley & Me","c":"Movieclips","id":"w9sO9o8LNvQ","a":8,"b":128,"w":[["park",19,8],["introduce",41,1],["clean",48,23],["overcooked",54,14],["visit",81,6],["volunteer",99,36],["flat",114,27],["celebrate",120,6]]},
+{"f":"Hitch","c":"Movieclips","id":"ur0U4xN0d_A","a":0,"b":105,"w":[["respond",3,3],["seen",6,1],["introduce",27,1],["month",28,2],["waste",75,36],["taken",86,1],["suggest",88,8],["instead",90,13]]},
+{"f":"Cars","c":"Disney Jr.","id":"Z99mQ5jnjsk","a":12,"b":87,"w":[["engine",17,27],["month",30,2],["tow",30,27],["proud",56,3],["welcome",66,6],["congratulations",71,3],["somewhere",77,12],["tire",83,27]]},
+{"f":"Peppa Pig","c":"Peppa Pig's Pretend Play","id":"83r-mGoogxY","a":243,"b":299,"w":[["tent",244,11],["gone",246,2],["safe",266,11],["expert",269,39],["camping",273,11]]},
+{"f":"Encanto","c":"Disney","id":"Yp5nPGWWMh4","a":0,"b":120,"w":[["amazing",24,28],["design",43,9],["welcome",64,6],["relax",83,11],["weather",93,37]]},
+{"f":"Mr. Bean","c":"Mr Bean","id":"BTlLoWdcvg8","a":521,"b":581,"w":[["event",525,5],["join",528,38],["generous",553,15],["member",558,38],["available",566,32],["stage",569,32]]},
+{"f":"Nanny McPhee","c":"Family Movie Picks","id":"VxGT1nIbhX4","a":0,"b":60,"w":[["satisfied",1,14],["month",5,2],["choose",27,16],["prepare",32,6],["view",36,12],["decide",49,7]]},
+{"f":"Cloudy with a Chance of Meatballs","c":"Movieclips","id":"uuWIaDATbnE","a":0,"b":60,"w":[["news",34,3],["weather",34,37],["taken",36,1],["island",51,8],["cruise",52,8],["everywhere",53,12]]},
+{"f":"Cheaper by the Dozen","c":"Rotten Tomatoes","id":"2LwjwECAGhw","a":32,"b":107,"w":[["aisle",43,16],["clean",43,23],["seen",49,1],["sorry",51,3],["report",66,36],["salary",98,2]]},
+{"f":"Julie & Julia","c":"Rotten Tomatoes","id":"J7GI-PrBtlw","a":27,"b":102,"w":[["form",33,7],["insurance",33,24],["lose",45,3],["project",70,33],["discover",86,9]]}]};
 const unitOf=(l,n)=>byId(l+'-'+n), meanOf=(u,w)=>one(u).words.find(x=>x[0]===w)?.[1]||'';
 const sceneBy=k=>{const m=/^s(\d):(\d+)$/.exec(k||''),c=m&&FSC[m[1]]?.[m[2]];return c?{...c,k,l:+m[1]}:null};
 const scenesIn=l=>FSC[l].map((_,i)=>sceneBy(`s${l}:${i}`));
