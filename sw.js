@@ -9,11 +9,14 @@ self.addEventListener('message',e=>{if(e.data==='pics')e.waitUntil((async()=>{tr
  const c=await caches.open(IM);for(const p of PICS)if(!await c.match(p))try{await c.add(p)}catch{}})())});
 const SEEN=new Set;
 const first=async(name,req)=>{const c=await caches.open(name),hit=await c.match(req);if(hit)return hit;const r=await fetch(req);if(r.ok)c.put(req,r.clone());return r};
+// A phone asks for a sound in parts. Keep the whole file on the device and give the part from it.
+const piece=async(q,u)=>{const r=await first(VO,new Request(u.href)),g=/bytes=(\d+)-(\d*)/.exec(q.headers.get('range')||'');if(!g||r.status!==200)return r;const b=await r.arrayBuffer(),a=+g[1],z=Math.min(g[2]?+g[2]:1e12,b.byteLength-1);if(a>z)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${b.byteLength}`}});return new Response(b.slice(a,z+1),{status:206,headers:{'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':z-a+1,'Content-Range':`bytes ${a}-${z}/${b.byteLength}`}})};
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
  if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.host))return e.respondWith(first(FT,q));
  if(u.origin!==location.origin||!u.href.startsWith(self.registration.scope))return;
  if(q.headers.has('x-new'))return e.respondWith(fetch(u.href,{cache:'no-store'}));
  if(q.mode==='navigate')return e.respondWith((async()=>{const c=await caches.open(V),old=await c.match('./');const net=fetch(q,{cache:'no-cache'});if(!old)return net;const slow=new Promise(r=>setTimeout(()=>r(old),4000));return Promise.race([net.then(r=>r.ok?r:old).catch(()=>old),slow])})());
+ if(/\/voice\/s\//.test(u.pathname))return e.respondWith(piece(q,u));
  if(/\/(rev|voice)\//.test(u.pathname)&&!q.headers.has('range'))return e.respondWith(first(VO,q));
  if(/\/(img|icons)\//.test(u.pathname)){// A picture shows at once from the device, and is checked once for a newer one.
   if(!SEEN.has(u.pathname)){SEEN.add(u.pathname);e.waitUntil((async()=>{const c=await caches.open(IM);if(await c.match(q)){const r=await fetch(u.href,{cache:'no-cache'});if(r.ok)await c.put(q,r)}})().catch(()=>{}))}

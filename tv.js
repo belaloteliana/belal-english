@@ -6,7 +6,7 @@ const mine=()=>S.my??={};
 const vidsIn=u=>[...(mine()[u.id]||[]).map((v,i)=>({t:v.t,p:v.p,l:v.l,id:`${u.id}:m${i}`,u,own:1})),...(VID[u.id]||[]).map(([t,p,l],i)=>({t,p,l,id:`${u.id}:${i}`,u}))];
 const vidsOf=u=>u.rev?inRev(u).flatMap(vidsIn):vidsIn(u);
 const vidBy=id=>vidsIn(byId(String(id).split(':')[0])).find(v=>v.id===id);
-const wc=t=>t.split(/\s+/).length, lineSec=(t,r=.95)=>wc(t)/(2.55*r)+.35, vidSec=(v,r=.95)=>v.l.reduce((s,l,i)=>s+(realOf(v)?realOf(v)[i].d/(r/.95):lineSec(l[1],r))+.45,1.4);
+const wc=t=>t.split(/\s+/).length, lineSec=(t,r=.95)=>{const c=VC.get(t);return c?c.d/(r/.95):wc(t)/(2.55*r)+.35}, vidSec=(v,r=.95)=>v.l.reduce((s,l,i)=>s+(realOf(v)?realOf(v)[i].d/(r/.95):lineSec(l[1],r))+.45,1.4);
 // Level 3 videos show real people. V3 gives each sentence its clip, the length of its voice, and when each word is said.
 const realOf=v=>{if(v.real!==undefined)return v.real;let R=null;if(typeof V3!=='undefined'&&v.u&&!v.own&&!v.wv){const k=v.id.replace(':','_');R=v.l.map((_,i)=>{const x=V3[k+'_'+i];return x&&{c:x[0],d:x[1],w:x[2],a:`voice/v/${k}_${i}.mp3`}});if(!R.every(Boolean))R=null}return v.real=R};
 const poster=c=>c[0]==='w'?`img/w/${c.slice(1)}.webp`:`img/v3/${c}.webp`,still0=c=>/^[iw]/.test(c);
@@ -47,7 +47,7 @@ const TV=(()=>{const el=document.createElement('div');el.className='tv';el.inner
  const q=s=>el.querySelector(s),ic=k=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${{play:'<path d="M7 4.5V19.5L20 12Z"/>',pause:'<rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/>',again:'<path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12.6 1L7 5L12.6 9Z"/>'}[k]}</svg>`;
  const T={el,v:null,i:-1,on:false,mode:'watch',spd:'normal',cap:true,gaps:[],shown:[],after:null,fin:null};
  let still=()=>{},tok=0,t0=0,est=1,utt,wait=0,heardIt=false,timers=[],pend=null;
- const later=(f,ms)=>{const k=tok;timers.push(setTimeout(()=>k===tok&&f(),ms))},halt=()=>{tok++;timers.forEach(clearTimeout);timers=[];wait=0;pend=null;still();try{speechSynthesis.cancel()}catch{}};
+ const later=(f,ms)=>{const k=tok;timers.push(setTimeout(()=>k===tok&&f(),ms))},halt=()=>{tok++;timers.forEach(clearTimeout);timers=[];wait=0;pend=null;still();VC.stop();try{speechSynthesis.cancel()}catch{}};
  const rate=()=>SPEED[T.spd];
  const paint=()=>{const st=T.on?'pause':T.end?'again':'play';if(el.dataset.st!==st){el.dataset.st=st;q('.pb').innerHTML=q('.bp').innerHTML=ic(st);const l={pause:'Pause',play:'Play',again:'Play again'}[st];q('.pb').setAttribute('aria-label',l);q('.bp').setAttribute('aria-label',l)}
   q('.ccb').setAttribute('aria-pressed',T.cap);q('.spd').value=T.spd;q('.nov').hidden=!S.novoice};
@@ -55,7 +55,7 @@ const TV=(()=>{const el=document.createElement('div');el.className='tv';el.inner
  const caption=()=>{const c=q('.cap'),l=T.v?.l[T.i];if(!l||T.mute||!(T.cap||S.novoice||T.v.wv)){c.hidden=true;return}const g=T.gaps[T.i],hide=g&&!T.shown.includes(T.i)&&!S.novoice;c.hidden=false;if(T.v.wv){wordCard(el,T);return}c.dataset.n=-1;c.innerHTML=l[1].split(/\s+/).map((t,k)=>{const x=esc(t);return hide&&k===g.k?x.replace(esc(g.w),'<u></u>'):`<span class="${T.v.u&&isKey(T.v,t)?'k':''}">${x}</span>`}).join(' ')};
  const total=()=>vidSec(T.v,rate())-1.4;
  // Real people: two video layers take turns, so the next clip is ready before it is needed.
- const vs=el.querySelectorAll('.rlv'),au=new Audio();let vi=0;au.preload='auto';for(const v of vs)v.muted=true;
+ const vs=el.querySelectorAll('.rlv'),au=VC.warm(new Audio());let vi=0;au.preload='auto';for(const v of vs)v.muted=true;
  const src=(v,c)=>{if(still0(c))return;const f=`clips/${c}.mp4`;if(v.dataset.c!==c){v.dataset.c=c;v.src=f}};
  const shot=(c,sec,next)=>{const b=q('.bgp');b.src=poster(c);if(still0(c)){vs.forEach(v=>{v.pause();v.classList.remove('on')});b.style.animation='none';b.offsetWidth;b.style.animation=`rlz ${Math.max(5,sec+1)}s linear both`;if(next&&!still0(next))setTimeout(()=>src(vs[vi],next),300);return}b.style.animation='none';let v=vs[vi];if(v.dataset.c!==c){vi=1-vi;v=vs[vi];src(v,c)}try{v.currentTime=0}catch{}const pace=()=>{if(v.duration)v.playbackRate=Math.max(.5,Math.min(1,v.duration/sec))};pace();v.onloadedmetadata=pace;v.classList.add('on');vs[1-vi].classList.remove('on');v.play().catch(()=>{});if(next)setTimeout(()=>{if(vs[vi]===v)src(vs[1-vi],next)},500)};
  still=()=>{au.pause();au.onended=au.onerror=null;vs.forEach(v=>v.pause())};
@@ -68,7 +68,8 @@ const TV=(()=>{const el=document.createElement('div');el.className='tv';el.inner
   const over=()=>{if(k!==tok||!wait)return;wait=0;T.done=i;talk(i);prog();later(()=>{pend=null;then()},420)};
   const quiet=()=>{if(k!==tok||heardIt)return;S.novoice=true;paint();caption();later(over,Math.max(200,est*1000-(Date.now()-t0)))};
   const X=T.real?.[i];if(X){est=X.d/(r/.95);shot(X.c,est+.5,T.real[i+1]?.c);au.src=X.a;au.playbackRate=au.defaultPlaybackRate=r/.95;au.onended=over;const fall=()=>{if(k===tok&&wait&&!au.currentTime){est=lineSec(l[1],r);t0=Date.now();voiced()}};au.onerror=fall;au.onplaying=()=>{t0=Date.now()-au.currentTime*1000/(r/.95)};au.play().catch(e=>{if(k!==tok)return;e.name==='NotAllowedError'?T.pause():fall()});later(over,est*2600+6000);talk(i);caption();paint();prog();return}
-  voiced();function voiced(){if(window.speechSynthesis){utt=new SpeechSynthesisUtterance(l[1]);const[v,p]=voiceOf(T.cast[l[0]]??0);if(v)utt.voice=v;utt.lang=v?.lang||'en-US';utt.pitch=p;utt.rate=r;utt.onstart=()=>{if(k===tok){heardIt=true;t0=Date.now();if(S.novoice){S.novoice=false;paint();caption()}}};utt.onend=()=>{heardIt?over():quiet()};utt.onerror=()=>{if(k===tok)heardIt?over():quiet()};
+  voiced();function voiced(){const C=VC.get(l[1],'abcd'[T.cast[l[0]]??0]);if(!C)return device();VC.play(C,r/.95,{start(){if(k===tok){heardIt=true;t0=Date.now()}},then:over,fail:()=>k===tok&&wait&&device(),block:()=>k===tok&&T.pause()});later(over,est*2600+6000)}
+  function device(){if(window.speechSynthesis){utt=new SpeechSynthesisUtterance(l[1]);const[v,p]=voiceOf(T.cast[l[0]]??0);if(v)utt.voice=v;utt.lang=v?.lang||'en-US';utt.pitch=p;utt.rate=r;utt.onstart=()=>{if(k===tok){heardIt=true;t0=Date.now();if(S.novoice){S.novoice=false;paint();caption()}}};utt.onend=()=>{heardIt?over():quiet()};utt.onerror=()=>{if(k===tok)heardIt?over():quiet()};
    later(()=>{if(k===tok&&!speechSynthesis.speaking&&!heardIt)quiet()},1600);later(over,est*2600+4000);setTimeout(()=>{if(k===tok)speechSynthesis.speak(utt)},40)}else quiet()}
   talk(i);caption();paint();prog()};
  const next=()=>{const i=T.i;if(T.after&&T.gaps[i]&&!T.shown.includes(i)){T.on=false;paint();T.after(i);return}T.go(i+1)};

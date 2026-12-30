@@ -23,4 +23,4 @@ const sfx=(()=>{
   end(){bell(523,0,.6,.18);bell(659,.16,.8,.18)},
   lose(){[392,349,311,233].forEach((f,i)=>note(f,i*.18,.34,.2,'triangle'))},
   win(){[523,523,523,698].forEach((f,i)=>bell(f,[0,.12,.24,.36][i],.3,.17));[698,880,1047].forEach(f=>bell(f,.56,1.3,.13));[1397,1760,2093].forEach((f,i)=>bell(f,.8+i*.1,.7,.06))}};
- return(n,x)=>{if(!S.sound)return;heard=1;try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createDynamicsCompressor();const g=ac.createGain();g.gain.value=.9;out.connect(g).connect(ac.destination)}if(ac.state!=='running')ac.resume();P[n](x)}catch{}}})();
+ return(n,x)=>{if(!S.sound)return;heard=1;try{VC.loud();if(!ac){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createDynamicsCompressor();const g=ac.createGain();g.gain.value=.9;out.connect(g).connect(ac.destination)}if(ac.state!=='running')ac.resume();P[n](x)}catch{}}})();

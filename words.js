@@ -49,7 +49,7 @@ const WD=(()=>{const d=document.createElement('dialog');d.id='wpd';d.setAttribut
  const go=k=>{if(st.length)return;const L=list();i=L[(L.indexOf(i)+k+L.length)%L.length];n=0;draw();d.querySelector(`[data-k="${k}"]`).focus()};
  d.addEventListener('click',e=>{if(e.target===d)return d.close();const k=e.target.closest('[data-k]')?.dataset.k;if(k==='x')d.close();else if(k==='h')sayE(now());else if(k==='a'){n++;draw();sayE(now());turnI(d.querySelector('[data-k="a"]'))}else if(k==='b'){st.pop();n=0;draw()}else if(k)go(+k)});
  d.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
- d.addEventListener('close',()=>{if(d.open)return;window.speechSynthesis?.cancel();u&&$('#wp-'+i)?.focus();u=null;st=[]});addEventListener('popstate',()=>d.open&&d.close());
+ d.addEventListener('close',()=>{if(d.open)return;VC.stop();window.speechSynthesis?.cancel();u&&$('#wp-'+i)?.focus();u=null;st=[]});addEventListener('popstate',()=>d.open&&d.close());
  return{open(x){u=U();i=+x;n=0;st=[];show()},look(e){if(!d.open)u=null;n=0;st.push(e);show()}}})();
 {let t=0,x=0,y=0,el=null,done=0,held=0;const open=s=>{const w=s.textContent,e=LOOK.find(w);if(e?.d>=0&&!e.img&&typeof WPIC==='undefined')needArt();getSelection()?.removeAllRanges();e?WD.look(e):WD.look({w,m:'This word has no meaning here yet.'})};
  const off=()=>{clearTimeout(t);el?.classList.remove('on');el=null};
@@ -66,7 +66,7 @@ const WSM=(()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition
  const note=t=>{const p=$('#wsv');if(p){p.textContent=t;p.hidden=!t}},look=on=>{$('#wsm')?.setAttribute('aria-pressed',on);const i=$('#wsi');if(i)i.placeholder=on?'Say a word':'Type a word'};
  const off=()=>{tok++;clearTimeout(tm);const r=rec;rec=null;try{r?.abort()}catch{}look(false)};
  const tap=()=>{if(rec){try{rec.stop()}catch{}return}if(!R)return note('This browser cannot listen. Open Bill in Chrome, or type the word.');
-  window.speechSynthesis?.cancel();EAR.stop();note('');const k=++tok,r=rec=new R();let L=[],err='';r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
+  VC.stop();window.speechSynthesis?.cancel();EAR.stop();note('');const k=++tok,r=rec=new R();let L=[],err='';r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
   r.onresult=e=>{if(k!==tok)return;const x=[...e.results].at(-1);L=[...x].map(a=>a.transcript.replace(/[.,?!]/g,'').trim().toLowerCase()).filter(Boolean);const i=$('#wsi');if(i&&L[0])i.value=L[0]};
   r.onerror=e=>{err=e.error};r.onend=()=>{if(k!==tok)return;off();if(!$('#wsi'))return;if(L.length)return wsRun((L.find(w=>LOOK.find(w))||L[0]).slice(0,30));note(/not-allowed|service|audio-capture/.test(err)?'The microphone is closed for this page. Allow it in the browser, then try again.':err==='network'?'Voice needs the internet. Check the connection, then try again.':'I did not hear you. Tap the microphone and try again.')};
   $('#wsi').value='';look(true);tm=setTimeout(()=>{try{r.stop()}catch{}},9000);try{r.start()}catch{err='not-allowed';r.onend()}};

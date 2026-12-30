@@ -8,7 +8,8 @@ const other=(i=S.turn)=>(i+1)%S.teams.length;
 const line=m=>`<p class="say" aria-live="polite">${m}</p>`;
 const gaps=(u,t)=>u.qs.filter(q=>/___/.test(q.q)&&(!t||q.t===t));
 let voice;const voices=()=>{try{const l=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));voice=l.find(v=>/en.US/i.test(v.lang))||l[0]}catch{}};voices();try{speechSynthesis.onvoiceschanged=voices}catch{}
-const t0=Date.now();const say=(t,r=.9)=>{voices();S.novoice=!voice&&(!window.speechSynthesis||Date.now()-t0>2500);if(!window.speechSynthesis)return;const x=new SpeechSynthesisUtterance(t);if(voice)x.voice=voice;x.lang=voice?.lang||'en-US';x.rate=r;speechSynthesis.cancel();speechSynthesis.speak(x)};
+const t0=Date.now();const say=(t,r=.9)=>{const c=VC.get(t);try{speechSynthesis.cancel()}catch{}if(c)return VC.play(c,r/.9,{fail:()=>sayDev(t,r)});VC.stop();sayDev(t,r)};
+const sayDev=(t,r)=>{voices();S.novoice=!voice&&(!window.speechSynthesis||Date.now()-t0>2500);if(!window.speechSynthesis)return;const x=new SpeechSynthesisUtterance(t);if(voice)x.voice=voice;x.lang=voice?.lang||'en-US';x.rate=r;speechSynthesis.cancel();speechSynthesis.speak(x)};
 const lqAsk=()=>{const g=S.g,Q=g.list[g.at];ask(-1,'lq',Q.p||200,{Q,order:shuffle(range(Q.a.length))});if(g.k==='listen')clipAsk();else if(Q.say)say(Q.say)};
 const lqView=g=>`<p class="say">Question ${g.at+1} of ${g.list.length}</p>${S.q?qbox():''}`;
 

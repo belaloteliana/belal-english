@@ -16,16 +16,17 @@ const missIn=t=>{const u=byId(S.unit),us=u.rev?inRev(u):[u],l=String(t).toLowerC
 
 // ---- voice and recording ----
 const PV=(()=>{let tok=0,rec,au,url,stream,tm;const T={on:false,has:false};
- const quiet=()=>{tok++;try{speechSynthesis.cancel()}catch{}au?.pause()};
- T.say=(t,o={})=>{quiet();const k=tok,go=()=>{if(k===tok){tok++;o.then?.()}};voices();if(!window.speechSynthesis){S.novoice=true;return go()}const x=new SpeechSynthesisUtterance(t),[v,p]=o.man==null?[voice,1]:TV.voiceOf(o.man?1:2);if(v)x.voice=v;x.lang=v?.lang||'en-US';x.pitch=p;x.rate=o.r||.9;let st=0;x.onstart=()=>{st=1;S.novoice=false};x.onend=go;x.onerror=go;speechSynthesis.speak(x);setTimeout(()=>{if(k===tok&&!st){if(!S.novoice)toast('This device has no English voice, so sentences cannot be played.');S.novoice=true;go()}},3500)};
+ const quiet=()=>{tok++;VC.stop();try{speechSynthesis.cancel()}catch{}au?.pause()};
+ T.say=(t,o={})=>{quiet();const k=tok,go=()=>{if(k===tok){tok++;o.then?.()}},c=VC.get(t,o.man==null?'a':o.man?'b':'c');if(c)return VC.play(c,(o.r||.9)/.9,{then:go,fail:()=>k===tok&&dev(t,o,k,go)});dev(t,o,k,go)};
+ const dev=(t,o,k,go)=>{voices();if(!window.speechSynthesis){S.novoice=true;return go()}const x=new SpeechSynthesisUtterance(t),[v,p]=o.man==null?[voice,1]:TV.voiceOf(o.man?1:2);if(v)x.voice=v;x.lang=v?.lang||'en-US';x.pitch=p;x.rate=o.r||.9;let st=0;x.onstart=()=>{st=1;S.novoice=false};x.onend=go;x.onerror=go;speechSynthesis.speak(x);setTimeout(()=>{if(k===tok&&!st){if(!S.novoice)toast('This device has no English voice, so sentences cannot be played.');S.novoice=true;go()}},3500)};
  T.hush=quiet;
  T.mine=()=>{if(!url)return;quiet();au=new Audio(url);au.play().catch(()=>{})};
  T.both=t=>T.say(t,{then:()=>setTimeout(T.mine,350)});
  T.clear=()=>{if(url)URL.revokeObjectURL(url);url=null;T.has=false};
- const free=()=>{clearTimeout(tm);stream?.getTracks().forEach(t=>t.stop());stream=null;T.on=false};
+ const free=()=>{VC.mic(0);clearTimeout(tm);stream?.getTracks().forEach(t=>t.stop());stream=null;T.on=false};
  T.rec=async()=>{if(T.on)return rec.stop();quiet();
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return toast('This browser cannot record. Open the app in Chrome.');
-  const k=tok;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return toast('The microphone is closed for this page. Allow it in the browser, then try again.')}
+  const k=tok;VC.mic(1);try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{VC.mic(0);return toast('The microphone is closed for this page. Allow it in the browser, then try again.')}
   if(k!==tok||S.view!=='prac'){free();return}
   T.clear();const parts=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
   rec.onstop=()=>{const drop=T.drop;free();T.drop=false;if(drop)return;if(parts.length){url=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));T.has=true}render()};

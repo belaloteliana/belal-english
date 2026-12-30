@@ -64,7 +64,7 @@ let vr,vtm,vo=0;const VR=window.SpeechRecognition||window.webkitSpeechRecognitio
 const vsay=t=>{const p=el.querySelector('.akvs');p.textContent=t;p.hidden=!t};
 const voff=()=>{vo++;clearTimeout(vtm);const r=vr;vr=null;try{r?.abort()}catch{}if(el){el.querySelector('.akm').setAttribute('aria-pressed','false');el.querySelector('#aki').placeholder='Ask a question'}};
 const mic=()=>{const i=el.querySelector('#aki');if(vr){try{vr.stop()}catch{}return}if(busy)return;if(!VR)return vsay('This browser cannot listen. Open Bill in Chrome, or type your question.');
- window.speechSynthesis?.cancel();if(typeof EAR!=='undefined')EAR.stop();vsay('');const k=++vo;let txt='',err='';const r=vr=new VR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
+ VC.stop();window.speechSynthesis?.cancel();if(typeof EAR!=='undefined')EAR.stop();vsay('');const k=++vo;let txt='',err='';const r=vr=new VR();r.lang='en-US';r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
  r.onresult=e=>{if(k!==vo)return;txt=[...e.results].map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();i.value=txt};
  r.onerror=e=>{err=e.error};
  r.onend=()=>{if(k!==vo)return;voff();if(txt){i.value='';ask(txt);return}vsay(/not-allowed|service|audio-capture/.test(err)?'The microphone is closed for this page. Allow it in the browser, then try again.':err==='network'?'Voice needs the internet. Check the connection, then try again.':'I did not hear you. Tap the microphone and try again.')};
@@ -77,7 +77,7 @@ const make=()=>{el=document.createElement('section');el.id='akS';el.setAttribute
   else if(k==='more'){const x=b.closest('.akx'),t=ASKB[x.dataset.i];x.insertAdjacentHTML('beforebegin',v==='e'?EXS(t.e):v==='m'?MIS(t.m):QZ(t.z));b.remove();if(!x.querySelector('button'))x.remove();const s=log.querySelector(`.akA:last-child`);const n=x.isConnected?x.previousElementSibling:s?.lastElementChild;n?.scrollIntoView({block:'nearest',behavior:'smooth'})}
   else if(k==='opt'){const d=b.parentNode,r=d.dataset.r;d.querySelectorAll('button').forEach(o=>{o.disabled=true;if(o.textContent===r)o.classList.add('y');else if(o===b)o.classList.add('n')});d.querySelector('small').hidden=false}})};
 const open=()=>{if(!el)make();el.hidden=false;chips();requestAnimationFrame(()=>el.classList.add('on'));document.documentElement.classList.add('akon');if(!matchMedia('(pointer:coarse)').matches)el.querySelector('input').focus();try{history.pushState({...history.state,ask:1},'')}catch{}};
-const hide=()=>{if(!el||el.hidden)return;voff();vsay('');el.classList.remove('on');document.documentElement.classList.remove('akon');el.hidden=true;window.speechSynthesis?.cancel()};
+const hide=()=>{if(!el||el.hidden)return;voff();vsay('');el.classList.remove('on');document.documentElement.classList.remove('akon');el.hidden=true;VC.stop();window.speechSynthesis?.cancel()};
 const shut=go=>{if(history.state?.ask){if(go)history.replaceState({...history.state,ask:0},'');else history.back()}hide();if(!go)BTN.focus()};
 BTN.addEventListener('click',open);document.body.append(BTN);addEventListener('popstate',hide);addEventListener('keydown',e=>{if(e.key==='Escape'&&el&&!el.hidden&&!document.querySelector('dialog[open]'))shut()});
 return{open,ask:q=>{open();ask(q)},solve,rank,shut}})();
